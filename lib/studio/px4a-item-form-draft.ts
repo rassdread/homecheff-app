@@ -241,6 +241,57 @@ export type ItemDraftHydrationPlan =
   | { action: 'reject-foreign'; clearLocal: boolean }
   | { action: 'apply' };
 
+export type ItemDraftSaveDecision = 'wait' | 'write' | 'skip';
+
+/**
+ * The form only used to copy the current fields into sessionStorage when
+ * Studio or Stripe navigation started. A reload before that click restored
+ * the previous snapshot. Write once the current text and https item photos
+ * are ready, and leave an in-progress upload alone.
+ */
+export function itemDraftSaveFollowsInput(input: {
+  uploading: boolean;
+  current: {
+    title: string;
+    description: string;
+    images: { url?: string }[];
+    videoUrl?: string | null;
+  };
+  stored: {
+    title: string;
+    description: string;
+    images: { url: string }[];
+    videoUrl?: string | null;
+  } | null;
+}): ItemDraftSaveDecision {
+  if (input.uploading) return 'wait';
+  const hasUnstoredPreview = input.current.images.some((image) => {
+    const url = String(image.url ?? '').trim();
+    return url.length > 0 && !url.startsWith('https://');
+  });
+  if (hasUnstoredPreview) return 'wait';
+  const images = httpsListingImageUrls(input.current.images);
+  const videoUrl = String(input.current.videoUrl ?? '').trim();
+  if (
+    !isPx4aItemFormDraftPopulated({
+      title: input.current.title,
+      description: input.current.description,
+      images,
+      video: videoUrl ? { url: videoUrl } : null,
+    })
+  ) {
+    return 'skip';
+  }
+  const stored = input.stored;
+  const sameMedia =
+    stored &&
+    stored.title === input.current.title &&
+    stored.description === input.current.description &&
+    stored.images.map((image) => image.url).join('\n') === images.map((image) => image.url).join('\n') &&
+    String(stored.videoUrl ?? '') === videoUrl;
+  return sameMedia ? 'skip' : 'write';
+}
+
 /**
  * The restore effect used to copy the stored draft on every run.
  * `useTranslation()` builds a new `t` each render, and that function was an

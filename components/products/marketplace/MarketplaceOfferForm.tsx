@@ -90,6 +90,7 @@ import { trackVerdienCheckListingPublishedIfPending } from '@/lib/verdiencheck/a
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   clearPx4aItemFormDraft,
+  itemDraftSaveFollowsInput,
   planItemDraftHydration,
   projectItemDraftFields,
   readItemDraftOwnerId,
@@ -426,10 +427,12 @@ export default function MarketplaceOfferForm({
           setVideo(next);
           clearPx4aExportVideo();
           setExportPending(false);
-          if (snap) {
+          const latest = readPx4aItemFormDraft();
+          const base = latest && (!snap || latest.savedAt >= snap.savedAt) ? latest : snap;
+          if (base) {
             writePx4aItemFormDraft({
-              ...snap,
-              images: snap.images.map((image) => ({ url: image.url })),
+              ...base,
+              images: base.images.map((image) => ({ url: image.url })),
               video: next,
             });
           }
@@ -495,6 +498,45 @@ export default function MarketplaceOfferForm({
       domesticShippingEnabled,
     });
   };
+
+  React.useEffect(() => {
+    if (editMode || !itemDraftOwnerId) return;
+    const stored = readPx4aItemFormDraft();
+    const decision = itemDraftSaveFollowsInput({
+      uploading: images.some((image) => Boolean(image.uploading)),
+      current: {
+        title,
+        description,
+        images,
+        videoUrl: video?.url ?? null,
+      },
+      stored: stored
+        ? {
+            title: stored.title,
+            description: stored.description,
+            images: stored.images,
+            videoUrl: stored.video?.url ?? null,
+          }
+        : null,
+    });
+    if (decision !== 'write') return;
+    const timer = window.setTimeout(() => {
+      if (!persistItemDraft()) return;
+      const saved = readPx4aItemFormDraft();
+      if (!saved || saved.ownerId !== itemDraftOwnerId) return;
+      hydrationMemory.current = {
+        appliedSavedAt: saved.savedAt,
+        appliedOwnerId: itemDraftOwnerId,
+      };
+      fieldBaseline.current = {
+        title,
+        description,
+        imageCount: images.length,
+      };
+      sellerEdited.current = false;
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [editMode, itemDraftOwnerId, title, description, images, video]);
 
   const profileHasCoords =
     profileLat != null &&

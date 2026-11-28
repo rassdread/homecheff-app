@@ -8,6 +8,7 @@ import {
   entryResultFromPx4aItemFormDraft,
   httpsListingImageUrls,
   isPx4aItemFormDraftPopulated,
+  itemDraftSaveFollowsInput,
   planItemDraftHydration,
   projectItemDraftFields,
   readPx4aItemFormDraft,
@@ -480,6 +481,68 @@ describe('PX.4A draft hydration does not replay over current input', () => {
     assert.equal(afterRefresh.images.length, 2);
     assert.equal(afterRefresh.video?.url, 'https://cdn.example/export.mp4');
     assert.equal(legacyRestore(draft).video, null);
+  });
+
+  it('stores the edited title and both uploaded photos instead of the old snapshot', () => {
+    const photos = [
+      { url: 'https://cdn.example/item-a.jpg' },
+      { url: 'https://cdn.example/item-b.jpg' },
+    ];
+    const stored = {
+      title: 'Oud concept',
+      description: 'Oude beschrijving',
+      images: [] as { url: string }[],
+      videoUrl: null,
+    };
+    assert.equal(
+      itemDraftSaveFollowsInput({
+        uploading: true,
+        current: {
+          title: 'Nieuwe titel',
+          description: 'Nieuwe beschrijving',
+          images: [{ url: 'blob:preview' }],
+          videoUrl: null,
+        },
+        stored,
+      }),
+      'wait',
+    );
+    assert.equal(
+      itemDraftSaveFollowsInput({
+        uploading: false,
+        current: {
+          title: 'Nieuwe titel',
+          description: 'Nieuwe beschrijving',
+          images: photos,
+          videoUrl: null,
+        },
+        stored,
+      }),
+      'write',
+    );
+    assert.equal(
+      itemDraftSaveFollowsInput({
+        uploading: false,
+        current: {
+          title: 'Nieuwe titel',
+          description: 'Nieuwe beschrijving',
+          images: photos,
+          videoUrl: null,
+        },
+        stored: {
+          title: 'Nieuwe titel',
+          description: 'Nieuwe beschrijving',
+          images: photos,
+          videoUrl: null,
+        },
+      }),
+      'skip',
+    );
+    const form = readFileSync('components/products/marketplace/MarketplaceOfferForm.tsx', 'utf8');
+    const call = form.indexOf('const decision = itemDraftSaveFollowsInput(');
+    assert.ok(call > 0);
+    const saveEffect = form.slice(call, call + 900);
+    assert.match(saveEffect, /if \(!persistItemDraft\(\)\) return;/);
   });
 
   it('applies a newer unedited draft and ignores the previous snapshot', () => {
