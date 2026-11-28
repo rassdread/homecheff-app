@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { invokeNativeShareOnce } from '@/lib/share/listing-share';
+import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 
 type Reservation = {
   id: string;
@@ -16,6 +16,7 @@ type ReservationsData = {
 
 export default function ReservationsPage() {
   const [loading, setLoading] = useState(true);
+  const [shareTarget, setShareTarget] = useState<{ title: string; url: string } | null>(null);
   const [data, setData] = useState<ReservationsData>({
     upcomingReservations: [],
     completedReservations: [],
@@ -56,11 +57,9 @@ export default function ReservationsPage() {
     }));
   };
 
-  const handleShare = async (url: string) => {
+  const handleShare = (title: string, url: string) => {
     const abs = url.startsWith('http') ? url : `${window.location.origin}${url}`;
-    const result = await invokeNativeShareOnce({ title: 'HomeCheff', url: abs });
-    if (result.ok || result.method === 'cancelled' || result.method === 'busy') return;
-    window.open(`https://wa.me/?text=${encodeURIComponent(abs)}`);
+    setShareTarget({ title, url: abs });
   };
 
   return (
@@ -87,7 +86,7 @@ export default function ReservationsPage() {
                 <button className="ml-2 px-2 py-1 rounded text-black" style={{ background: "var(--accent)" }} onClick={() => handleCancel(r.id)}>
                   Annuleren
                 </button>
-                <button className="ml-2 px-2 py-1 rounded text-white" style={{ background: "var(--secondary)" }} onClick={() => handleShare(r.url)}>
+                <button className="ml-2 px-2 py-1 rounded text-white" style={{ background: "var(--secondary)" }} onClick={() => handleShare(r.title, r.url)}>
                   Delen
                 </button>
               </li>
@@ -103,6 +102,12 @@ export default function ReservationsPage() {
           </ul>
         </div>
       </section>
+      <HomecheffVisibleShareSheet
+        open={Boolean(shareTarget)}
+        onClose={() => setShareTarget(null)}
+        url={shareTarget?.url ?? null}
+        shareTitle={shareTarget?.title ?? 'HomeCheff'}
+      />
     </main>
   );
 }

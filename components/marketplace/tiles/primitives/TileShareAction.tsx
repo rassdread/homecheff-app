@@ -6,10 +6,7 @@ import { Share2, Check } from 'lucide-react';
 import { useMarketplaceShareContext } from '@/hooks/useMarketplaceShareContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cardActionBoundaryProps } from '@/lib/ui/card-action-boundary';
-import {
-  toAbsolutePublicUrl,
-} from '@/lib/share/listing-share';
-import { invokeNativeShareOnce } from '@/lib/share/exactly-once-share';
+import { toAbsolutePublicUrl } from '@/lib/share/listing-share';
 import AffiliatePromoteChooser from '@/components/share/AffiliatePromoteChooser';
 import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 import { useOverlayHistoryBack } from '@/hooks/useOverlayHistoryBack';
@@ -120,13 +117,6 @@ export default function TileShareAction({
       inFlightRef.current = true;
       setBusy(true);
       try {
-        const native = await invokeNativeShareOnce({
-          title,
-          text: title,
-          url: absolute,
-        });
-        trackAnalytics('native', native.ok, 'plain');
-        if (native.ok || native.method === 'cancelled' || native.method === 'busy') return;
         setSheetUrl(absolute);
         setSheetOpen(true);
         trackAnalytics('panel', true, 'plain');

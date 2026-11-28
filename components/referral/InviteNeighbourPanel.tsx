@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle, Copy, Share2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 
 type InviteNeighbourPanelProps = {
   className?: string;
@@ -15,8 +16,7 @@ export default function InviteNeighbourPanel({ className = '' }: InviteNeighbour
   const [error, setError] = useState(false);
   const [enrollmentRequired, setEnrollmentRequired] = useState(false);
   const [copied, setCopied] = useState(false);
-  const canNativeShare =
-    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const [shareOpen, setShareOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,17 +62,9 @@ export default function InviteNeighbourPanel({ className = '' }: InviteNeighbour
     }
   };
 
-  const shareLink = async () => {
-    if (!link || !canNativeShare) return;
-    try {
-      await navigator.share({
-        title: t('inviteNeighbour.title'),
-        text: t('inviteNeighbour.shareText'),
-        url: link,
-      });
-    } catch {
-      /* user cancelled */
-    }
+  const shareLink = () => {
+    if (!link) return;
+    setShareOpen(true);
   };
 
   return (
@@ -108,16 +100,21 @@ export default function InviteNeighbourPanel({ className = '' }: InviteNeighbour
               {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? t('inviteNeighbour.copied') : t('inviteNeighbour.copy')}
             </button>
-            {canNativeShare ? (
-              <button
-                type="button"
-                onClick={() => void shareLink()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"
-              >
-                <Share2 className="h-4 w-4" />
-                {t('inviteNeighbour.share')}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={shareLink}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+            >
+              <Share2 className="h-4 w-4" />
+              {t('inviteNeighbour.share')}
+            </button>
+            <HomecheffVisibleShareSheet
+              open={shareOpen}
+              onClose={() => setShareOpen(false)}
+              url={link}
+              shareTitle={t('inviteNeighbour.title')}
+              shareText={t('inviteNeighbour.shareText')}
+            />
           </div>
         </>
       )}

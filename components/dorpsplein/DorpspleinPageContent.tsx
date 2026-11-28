@@ -55,7 +55,7 @@ import { getHintsForPage } from "@/lib/onboarding/hints";
 import ClientOnly from "@/components/util/ClientOnly";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAffiliateLink } from "@/hooks/useAffiliateLink";
-import { invokeNativeShareOnce } from "@/lib/share/listing-share";
+import HomecheffVisibleShareSheet from "@/components/share/HomecheffVisibleShareSheet";
 import { savePendingIntent } from "@/lib/onboarding/pending-intent";
 import {
   loadFeedSurfaceState,
@@ -181,6 +181,7 @@ export function DorpspleinPageContent({ layout = 'page' }: { layout?: 'page' | '
     maximumAge: 0,
   });
   const [openOptionsMenu, setOpenOptionsMenu] = useState<string | null>(null);
+  const [shareSheet, setShareSheet] = useState<{ url: string; title: string } | null>(null);
   const [hoveredProductId, setHoveredProductId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'map'>('grid'); // grid = 2 columns, list = 1 column, map = map view
   const [manualLocationInput, setManualLocationInput] = useState<string>('');
@@ -1579,42 +1580,7 @@ export function DorpspleinPageContent({ layout = 'page' }: { layout?: 'page' | '
                                   e.stopPropagation();
                                   const baseUrl = `${window.location.origin}/product/${item.id}`;
                                   const shareUrl = addAffiliateToUrl(baseUrl);
-                                  void (async () => {
-                                    const result = await invokeNativeShareOnce({
-                                      title: item.title,
-                                      text: item.description || '',
-                                      url: shareUrl,
-                                    });
-                                    if (result.method === 'cancelled' || result.method === 'busy') {
-                                      return;
-                                    }
-                                    if (result.ok) {
-                                      if (isAffiliate) {
-                                        setTimeout(() => {
-                                          addNotification({
-                                            type: 'info',
-                                            title: 'Affiliate link gedeeld',
-                                            message: 'Je affiliate link is automatisch meegestuurd!',
-                                            duration: 4000,
-                                          });
-                                        }, 500);
-                                      }
-                                      return;
-                                    }
-                                    try {
-                                      await navigator.clipboard.writeText(shareUrl);
-                                      addNotification({
-                                        type: 'success',
-                                        title: t('dorpsplein.copySuccess'),
-                                        message: isAffiliate
-                                          ? 'Link gekopieerd met je affiliate code!'
-                                          : t('dorpsplein.copyMessage'),
-                                        duration: 3000,
-                                      });
-                                    } catch {
-                                      /* ignore */
-                                    }
-                                  })();
+                                  setShareSheet({ url: shareUrl, title: item.title });
                                   setOpenOptionsMenu(null);
                                 }}
                                 className="w-full text-left px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 transition-colors relative"
@@ -1804,6 +1770,12 @@ export function DorpspleinPageContent({ layout = 'page' }: { layout?: 'page' | '
             )}
         </div>
       </section>
+      <HomecheffVisibleShareSheet
+        open={Boolean(shareSheet)}
+        onClose={() => setShareSheet(null)}
+        url={shareSheet?.url ?? null}
+        shareTitle={shareSheet?.title ?? 'HomeCheff'}
+      />
     </>
   );
 }

@@ -37,17 +37,19 @@ describe('ordinary share contract', () => {
     assert.equal(String(data.text).includes('https://'), false);
   });
 
-  it('card and detail share open the public link before any promotion choice', () => {
+  it('card and detail share open the HomeCheff panel before any promotion choice', () => {
     for (const file of [
       'components/marketplace/tiles/primitives/TileShareAction.tsx',
       'components/ui/ShareButton.tsx',
     ]) {
       const src = read(file);
-      const shareAt = src.indexOf('invokeNativeShareOnce');
+      const sheetAt = src.indexOf('setSheetOpen(true)');
       const chooserAt = src.indexOf('setChooserOpen(true)');
-      assert.ok(shareAt > 0, file);
-      assert.ok(chooserAt > shareAt, file);
+      assert.ok(sheetAt > 0, file);
+      assert.ok(chooserAt > sheetAt, file);
       assert.match(src, /toAbsolutePublicUrl/);
+      assert.match(src, /HomecheffVisibleShareSheet/);
+      assert.doesNotMatch(src, /invokeNativeShareOnce/);
       assert.doesNotMatch(src, /shareText=\{description/);
       assert.match(src, /Promoot/);
     }

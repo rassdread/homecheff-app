@@ -5,11 +5,7 @@ import { createPortal } from 'react-dom';
 import { Share2, Check } from 'lucide-react';
 import { useMarketplaceShareContext } from '@/hooks/useMarketplaceShareContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import {
-  shareListingOrCopy,
-  shouldPreferNativeShare,
-  toAbsolutePublicUrl,
-} from '@/lib/share/listing-share';
+import { toAbsolutePublicUrl } from '@/lib/share/listing-share';
 import {
   absoluteOpportunityUrl,
   type OpportunityId,
@@ -147,41 +143,6 @@ export default function EcosystemShareAction({
         });
       }
 
-      const payload = buildPayload(url);
-      const nativeText = payload
-        ? formatShareForChannel(payload, 'native').text
-        : text || title;
-
-      if (shouldPreferNativeShare()) {
-        const result = await shareListingOrCopy({
-          url,
-          title: payload?.title || title,
-          text: nativeText,
-        });
-        track(
-          result.method === 'clipboard'
-            ? 'opportunity_share_link_copied'
-            : result.ok
-              ? 'opportunity_share_native_opened'
-              : 'opportunity_share_intent',
-          {
-            shareMethod: result.method,
-            ok: result.ok,
-            shareKind: kind,
-            shareSessionId,
-          },
-        );
-        if (result.method === 'needs_visible_panel' || result.method === 'failed') {
-          openSheetWithUrl(url);
-          return result;
-        }
-        if (result.ok && result.method === 'clipboard') {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 2000);
-        }
-        return result;
-      }
-
       openSheetWithUrl(url);
       track('opportunity_share_panel_opened', {
         shareKind: kind,
@@ -189,7 +150,7 @@ export default function EcosystemShareAction({
       });
       return { ok: true as const, method: 'clipboard' as const };
     },
-    [buildPayload, openSheetWithUrl, text, title, track],
+    [openSheetWithUrl, track],
   );
 
   const resolveAndShare = useCallback(
@@ -240,6 +201,7 @@ export default function EcosystemShareAction({
         ? t('share.preparingLink') || 'Deellink voorbereiden…'
         : 'Deellink voorbereiden…',
       whatsapp: isReady ? t('share.whatsapp') || 'WhatsApp' : 'WhatsApp',
+      telegram: isReady ? t('share.telegram') || 'Telegram' : 'Telegram',
       linkedin: isReady ? t('share.linkedin') || 'LinkedIn' : 'LinkedIn',
       facebook: isReady ? t('share.facebook') || 'Facebook' : 'Facebook',
       instagram: isReady ? t('share.instagram') || 'Instagram' : 'Instagram',
@@ -248,7 +210,7 @@ export default function EcosystemShareAction({
       email: isReady ? t('share.email') || 'E-mail' : 'E-mail',
       copyLink: isReady ? t('share.copyLink') || 'Link kopiëren' : 'Link kopiëren',
       copied: isReady ? t('share.copied') || 'Link gekopieerd' : 'Link gekopieerd',
-      moreOptions: isReady ? t('share.moreOptions') || 'Meer opties' : 'Meer opties',
+      moreOptions: 'Delen via apparaat',
       close: isReady ? t('common.close') || 'Sluiten' : 'Sluiten',
       error:
         'Delen lukt nu niet automatisch. Kopieer de link en probeer het opnieuw.',

@@ -100,6 +100,7 @@ export function buildHomecheffSharePayload(input: {
 
 export type ShareChannel =
   | 'whatsapp'
+  | 'telegram'
   | 'linkedin'
   | 'facebook'
   | 'x'
@@ -123,6 +124,13 @@ export function formatShareForChannel(
       return {
         title: copy.title,
         text: `${copy.longText}\n\n${url}`,
+        url,
+      };
+    case 'telegram':
+      // t.me/share/url has its own url parameter. Caption must not repeat it.
+      return {
+        title: copy.title,
+        text: copy.longText,
         url,
       };
     case 'linkedin':

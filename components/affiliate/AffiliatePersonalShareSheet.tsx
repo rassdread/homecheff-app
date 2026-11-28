@@ -6,7 +6,6 @@ import {
   CheckCircle,
   Copy,
   Download,
-  Mail,
   Printer,
   Share2,
   X,
@@ -17,12 +16,7 @@ import { useOverlayHistoryBack } from '@/hooks/useOverlayHistoryBack';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAffiliatePersonalShareSeed } from '@/components/affiliate/AffiliatePersonalShareProvider';
 import { resolveAffiliatePersonalShareUrl } from '@/lib/affiliate/personal-share-url';
-import { canUseWebShare, invokeNativeShareOnce } from '@/lib/share/listing-share';
-import { buildSingleUrlWhatsAppHref } from '@/lib/share/exactly-once-share';
-import {
-  buildFacebookShareUrl,
-  buildLinkedInShareUrl,
-} from '@/lib/share/social-destination-urls';
+import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 
 type Props = {
   open: boolean;
@@ -51,7 +45,7 @@ export default function AffiliatePersonalShareSheet({
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [nativeReady, setNativeReady] = useState(false);
+  const [channelsOpen, setChannelsOpen] = useState(false);
 
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'https://homecheff.eu';
@@ -118,7 +112,7 @@ export default function AffiliatePersonalShareSheet({
   useEffect(() => {
     if (!open) return;
     setCopied(false);
-    setNativeReady(canUseWebShare());
+    setChannelsOpen(false);
     const provided = resolveAffiliatePersonalShareUrl({
       referralLink: knownLink,
       referralCode: knownCode,
@@ -154,16 +148,6 @@ export default function AffiliatePersonalShareSheet({
     } catch {
       /* the link stays visible so the user can select it */
     }
-  };
-
-  const nativeShare = async () => {
-    if (!shareUrl || !canUseWebShare()) return;
-    const result = await invokeNativeShareOnce({
-      url: shareUrl,
-      title: 'HomeCheff',
-      text: shareText,
-    });
-    if (result.ok) onClose();
   };
 
   const downloadQr = async () => {
@@ -207,17 +191,6 @@ export default function AffiliatePersonalShareSheet({
   };
 
   if (!open || typeof document === 'undefined') return null;
-
-  const ready = Boolean(shareUrl) && !loading;
-  const waHref = ready ? buildSingleUrlWhatsAppHref(shareUrl, 'HomeCheff', shareText) : undefined;
-  const fbHref = ready ? buildFacebookShareUrl(shareUrl) : undefined;
-  const liHref = ready ? buildLinkedInShareUrl(shareUrl) : undefined;
-  const xHref = ready
-    ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`
-    : undefined;
-  const mailHref = ready
-    ? `mailto:?subject=${encodeURIComponent('HomeCheff')}&body=${encodeURIComponent(`${shareText}\n\n${shareUrl}`)}`
-    : undefined;
 
   const channelClass =
     'inline-flex min-h-[48px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50';
@@ -299,60 +272,18 @@ export default function AffiliatePersonalShareSheet({
                   {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   <span role="status">{copied ? copiedLabel : copyLabel}</span>
                 </button>
-                {nativeReady ? (
-                  <button
-                    type="button"
-                    onClick={() => void nativeShare()}
-                    data-affiliate-native-share
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-50"
-                  >
-                    <Share2 className="h-4 w-4" aria-hidden />
-                    {shareLabel}
-                  </button>
-                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setChannelsOpen(true)}
+                  data-affiliate-open-channels
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-50"
+                >
+                  <Share2 className="h-4 w-4" aria-hidden />
+                  {shareLabel}
+                </button>
               </div>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-affiliate-share-whatsapp
-                  className={`${channelClass} border-emerald-100 bg-emerald-50 text-emerald-950 sm:col-span-2`}
-                >
-                  WhatsApp
-                </a>
-                <a
-                  href={fbHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-affiliate-share-facebook
-                  className={channelClass}
-                >
-                  Facebook
-                </a>
-                <a
-                  href={liHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-affiliate-share-linkedin
-                  className={channelClass}
-                >
-                  LinkedIn
-                </a>
-                <a
-                  href={xHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-affiliate-share-x
-                  className={channelClass}
-                >
-                  X
-                </a>
-                <a href={mailHref} data-affiliate-share-email className={channelClass}>
-                  <Mail className="h-4 w-4 text-blue-600" aria-hidden />
-                  {tOr('share.email', 'Email', 'E-mail')}
-                </a>
                 <button
                   type="button"
                   onClick={() => void downloadQr()}
@@ -371,6 +302,13 @@ export default function AffiliatePersonalShareSheet({
             </>
           )}
         </div>
+        <HomecheffVisibleShareSheet
+          open={channelsOpen && Boolean(shareUrl)}
+          onClose={() => setChannelsOpen(false)}
+          url={shareUrl || null}
+          shareTitle="HomeCheff"
+          shareText={shareText}
+        />
       </div>
     </div>,
     document.body,

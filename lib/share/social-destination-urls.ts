@@ -5,6 +5,7 @@
 import {
   buildSingleUrlWhatsAppHref,
   composeSingleUrlShareBody,
+  stripUrlFromShareText,
 } from '@/lib/share/exactly-once-share';
 import {
   formatShareForChannel,
@@ -20,6 +21,27 @@ export function buildWhatsAppShareUrlFromPayload(
     formatted.title,
     formatted.text,
   );
+}
+
+/**
+ * Telegram share widget. `url` and `text` are encoded separately.
+ * The destination URL, including referral or company attribution, stays in `url`.
+ * Opening this link is not a confirmation that the message was sent.
+ * https://core.telegram.org/widgets/share
+ */
+export function buildTelegramShareUrl(url: string, text?: string): string {
+  const dest = url.trim();
+  const caption = stripUrlFromShareText((text || '').trim(), dest);
+  const params = [`url=${encodeURIComponent(dest)}`];
+  if (caption) params.push(`text=${encodeURIComponent(caption)}`);
+  return `https://t.me/share/url?${params.join('&')}`;
+}
+
+export function buildTelegramShareUrlFromPayload(
+  payload: HomecheffSharePayload,
+): string {
+  const formatted = formatShareForChannel(payload, 'telegram');
+  return buildTelegramShareUrl(formatted.url, formatted.text);
 }
 
 export function buildLinkedInShareUrl(url: string): string {

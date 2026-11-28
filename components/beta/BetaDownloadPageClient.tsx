@@ -12,7 +12,7 @@ import {
 } from '@/lib/beta-download-client';
 import { getGooglePlayOpenTestingUrl, isPlayOpenTestingUrlConfigured } from '@/lib/app-distribution';
 import { openExternalUrl } from '@/lib/native/openExternalUrl';
-import { invokeNativeShareOnce } from '@/lib/share/listing-share';
+import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 
 type Props = {
   playStoreUrl: string | null;
@@ -30,8 +30,7 @@ export default function BetaDownloadPageClient({
   const { t } = useTranslation();
   const [refDisplay, setRefDisplay] = useState<string | null>(initialRefLabel);
   const [shareCode, setShareCode] = useState<string | null>(null);
-  const [shareBusy, setShareBusy] = useState(false);
-  const [shareHint, setShareHint] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const resolvedPlayUrl = (playStoreUrl ?? getGooglePlayOpenTestingUrl()).trim();
   const hasPlayUrl = isPlayOpenTestingUrlConfigured(resolvedPlayUrl);
@@ -97,29 +96,8 @@ export default function BetaDownloadPageClient({
     await openExternalUrl(resolvedPlayUrl);
   }
 
-  async function onShareBeta() {
-    setShareBusy(true);
-    setShareHint(null);
-    try {
-      const result = await invokeNativeShareOnce({
-        title: t('appPlayLanding.shareTitle'),
-        text: t('appPlayLanding.shareText'),
-        url: shareUrl,
-      });
-      if (result.ok || result.method === 'cancelled' || result.method === 'busy') {
-        return;
-      }
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        setShareHint(t('appPlayLanding.shareCopied'));
-      } else {
-        setShareHint(shareUrl);
-      }
-    } catch {
-      setShareHint(t('appPlayLanding.shareManual', { url: shareUrl }));
-    } finally {
-      setShareBusy(false);
-    }
+  function onShareBeta() {
+    setShareOpen(true);
   }
 
   return (
@@ -200,13 +178,11 @@ export default function BetaDownloadPageClient({
           <p className="text-sm text-gray-600">{t('appPlayLanding.shareBody')}</p>
           <button
             type="button"
-            disabled={shareBusy}
-            onClick={() => void onShareBeta()}
-            className="w-full rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium py-3 px-4 transition-colors disabled:opacity-60 touch-manipulation"
+            onClick={onShareBeta}
+            className="w-full rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium py-3 px-4 transition-colors touch-manipulation"
           >
-            {shareBusy ? t('common.sending') : t('appPlayLanding.shareCta')}
+            {t('appPlayLanding.shareCta')}
           </button>
-          {shareHint ? <p className="text-xs text-gray-600 break-all">{shareHint}</p> : null}
           {!shareCode ? (
             <p className="text-xs text-gray-500">{t('appPlayLanding.shareFallback', { url: shareUrl })}</p>
           ) : null}
@@ -225,6 +201,13 @@ export default function BetaDownloadPageClient({
           </p>
         </section>
       </div>
+      <HomecheffVisibleShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        url={shareUrl}
+        shareTitle={t('appPlayLanding.shareTitle')}
+        shareText={t('appPlayLanding.shareText')}
+      />
     </div>
   );
 }

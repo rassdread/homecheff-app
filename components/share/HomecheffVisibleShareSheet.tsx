@@ -9,6 +9,7 @@ import {
   Linkedin,
   Mail,
   MessageCircle,
+  Send,
   Share2,
   X,
 } from 'lucide-react';
@@ -21,7 +22,6 @@ import {
 import {
   buildSingleUrlWhatsAppHref,
   composeSingleUrlShareBody,
-  stripUrlFromShareText,
 } from '@/lib/share/exactly-once-share';
 import {
   formatShareForChannel,
@@ -32,6 +32,8 @@ import {
   buildFacebookShareUrl,
   buildLinkedInShareUrl,
   buildMailtoShareUrlFromPayload,
+  buildTelegramShareUrl,
+  buildTelegramShareUrlFromPayload,
   buildWhatsAppShareUrlFromPayload,
   buildXShareUrlFromPayload,
 } from '@/lib/share/social-destination-urls';
@@ -41,6 +43,7 @@ export type VisibleShareCopy = {
   preparing: string;
   error: string;
   whatsapp: string;
+  telegram: string;
   linkedin: string;
   facebook: string;
   instagram: string;
@@ -71,6 +74,7 @@ const DEFAULT_COPY_NL: VisibleShareCopy = {
   preparing: 'Deellink voorbereiden…',
   error: 'Delen lukt nu niet automatisch. Kopieer de link en probeer het opnieuw.',
   whatsapp: 'WhatsApp',
+  telegram: 'Telegram',
   linkedin: 'LinkedIn',
   facebook: 'Facebook',
   instagram: 'Instagram',
@@ -82,7 +86,7 @@ const DEFAULT_COPY_NL: VisibleShareCopy = {
   copyDenied:
     'Kopiëren is door de browser geweigerd. Selecteer de link en kopieer die zelf.',
   selectLink: 'Link selecteren',
-  moreOptions: 'Meer opties',
+  moreOptions: 'Delen via apparaat',
   close: 'Sluiten',
   instagramHint:
     'Tekst is gekopieerd. Deel de afbeelding via Instagram en plak de tekst bij je bericht.',
@@ -279,7 +283,7 @@ export default function HomecheffVisibleShareSheet({
     setError(copy.copyDenied);
   }, [copy.copyDenied, effectiveUrl, onCopied, onDestination]);
 
-  const copyCaptionAndMaybeNative = useCallback(
+  const copyCaptionForChannel = useCallback(
     async (channel: 'instagram' | 'tiktok') => {
       if (!effectiveUrl) return;
       const formatted = payload
@@ -296,17 +300,7 @@ export default function HomecheffVisibleShareSheet({
         onDestination?.(channel);
       } catch {
         setError(copy.error);
-        return;
       }
-
-      if (!canUseWebShare()) return;
-      const result = await invokeNativeShareOnce({
-        title: formatted.title || shareTitle,
-        text: stripUrlFromShareText(formatted.text, effectiveUrl),
-        url: effectiveUrl,
-        files: userFile ? [userFile] : [],
-      });
-      if (result.ok) onNativeShare?.();
     },
     [
       copy.error,
@@ -314,11 +308,9 @@ export default function HomecheffVisibleShareSheet({
       copy.tiktokHint,
       effectiveUrl,
       onDestination,
-      onNativeShare,
       payload,
       composedText,
       shareTitle,
-      userFile,
     ],
   );
 
@@ -366,6 +358,11 @@ export default function HomecheffVisibleShareSheet({
     ? payload
       ? buildWhatsAppShareUrlFromPayload(payload)
       : buildSingleUrlWhatsAppHref(effectiveUrl!, shareTitle, composedText)
+    : undefined;
+  const tgHref = ready
+    ? payload
+      ? buildTelegramShareUrlFromPayload(payload)
+      : buildTelegramShareUrl(effectiveUrl!, note.trim() || shareTitle)
     : undefined;
   const liHref = ready ? buildLinkedInShareUrl(effectiveUrl!) : undefined;
   const fbHref = ready ? buildFacebookShareUrl(effectiveUrl!) : undefined;
@@ -562,6 +559,17 @@ export default function HomecheffVisibleShareSheet({
 
             <DestButton
               ready={ready}
+              href={tgHref}
+              label={copy.telegram}
+              className={rowClass}
+              onClick={() => onHrefShare('telegram')}
+            >
+              <Send className="h-5 w-5 text-[#2AABEE] shrink-0" aria-hidden />
+              {copy.telegram}
+            </DestButton>
+
+            <DestButton
+              ready={ready}
               href={liHref}
               label={copy.linkedin}
               className={rowClass}
@@ -598,7 +606,7 @@ export default function HomecheffVisibleShareSheet({
               ready={ready}
               label={copy.instagram}
               className={rowClass}
-              onClick={() => void copyCaptionAndMaybeNative('instagram')}
+              onClick={() => void copyCaptionForChannel('instagram')}
             >
               <span
                 className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-amber-400 via-pink-500 to-violet-600 text-[10px] font-bold text-white shrink-0"
@@ -613,7 +621,7 @@ export default function HomecheffVisibleShareSheet({
               ready={ready}
               label={copy.tiktok}
               className={rowClass}
-              onClick={() => void copyCaptionAndMaybeNative('tiktok')}
+              onClick={() => void copyCaptionForChannel('tiktok')}
             >
               <span
                 className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-black text-[10px] font-bold text-white shrink-0"

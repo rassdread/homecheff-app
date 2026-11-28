@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCircle, Copy, Download, QrCode, Share2 } from 'lucide-react';
 import QRCodeSVG from 'react-qr-code';
 import QRCode from 'qrcode';
-import AffiliatePersonalShareSheet from '@/components/affiliate/AffiliatePersonalShareSheet';
+import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 import { useTranslation } from '@/hooks/useTranslation';
 import { resolveAffiliatePersonalShareUrl } from '@/lib/affiliate/personal-share-url';
 
@@ -86,6 +86,11 @@ export default function AffiliatePersonalShareCard({
     'affiliate.dashboard.personalShareCta',
     'Share my affiliate link',
     'Deel mijn affiliate-link',
+  );
+  const shareText = tOr(
+    'affiliate.dashboard.personalShareText',
+    'Join HomeCheff',
+    'Doe mee met HomeCheff',
   );
   const copyLabel = tOr(
     'affiliate.dashboard.copyLinkAction',
@@ -239,11 +244,12 @@ export default function AffiliatePersonalShareCard({
         </div>
       )}
 
-      <AffiliatePersonalShareSheet
+      <HomecheffVisibleShareSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
-        referralLink={shareUrl || referralLink}
-        referralCode={referralCode}
+        url={shareUrl || null}
+        shareTitle="HomeCheff"
+        shareText={shareText}
       />
     </section>
   );

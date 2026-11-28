@@ -21,6 +21,12 @@ describe('visible share panel contract', () => {
   it('HomecheffVisibleShareSheet exposes WhatsApp, email, copy + socials', () => {
     const src = read('components/share/HomecheffVisibleShareSheet.tsx');
     assert.match(src, /WhatsApp/);
+    assert.match(src, /Telegram/);
+    assert.match(src, /t\.me\/share\/url|buildTelegramShareUrl/);
+    const wa = src.indexOf("onHrefShare('whatsapp')");
+    const tg = src.indexOf("onHrefShare('telegram')");
+    const li = src.indexOf("onHrefShare('linkedin')");
+    assert.ok(wa >= 0 && tg > wa && li > tg);
     assert.match(src, /E-mail|email/i);
     assert.match(src, /Link kopiëren|copyLink/);
     assert.match(src, /LinkedIn/);
@@ -33,12 +39,14 @@ describe('visible share panel contract', () => {
     assert.doesNotMatch(src, /Delen als personal|Delen als company|binder|referral type/i);
   });
 
-  it('EcosystemShareAction uses visible sheet on non-native path', () => {
+  it('EcosystemShareAction opens the visible sheet before native share', () => {
     const src = read('components/share/EcosystemShareAction.tsx');
     assert.match(src, /HomecheffVisibleShareSheet/);
-    assert.match(src, /shouldPreferNativeShare/);
     assert.match(src, /openSheetWithUrl/);
     assert.match(src, /buildHomecheffSharePayload/);
+    assert.match(src, /Delen via apparaat/);
+    assert.match(src, /share\.telegram/);
+    assert.doesNotMatch(src, /shareListingOrCopy|shouldPreferNativeShare/);
     assert.doesNotMatch(src, /preparedUrl|preparingCompanyLink|Nu delen/);
   });
 

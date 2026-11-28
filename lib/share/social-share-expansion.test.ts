@@ -15,10 +15,13 @@ import {
 import {
   buildFacebookShareUrl,
   buildLinkedInShareUrl,
+  buildTelegramShareUrl,
+  buildTelegramShareUrlFromPayload,
   buildMailtoShareUrlFromPayload,
   buildWhatsAppShareUrlFromPayload,
   buildXShareUrlFromPayload,
 } from './social-destination-urls';
+import { countHttpUrls } from './exactly-once-share';
 import { getOpportunityShareCopy } from './opportunity-share-copy';
 import { buildOpportunityOpenGraphMetadata, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from './og-opportunity';
 
@@ -33,6 +36,7 @@ describe('platform capability matrix', () => {
     const ids = SOCIAL_SHARE_PLATFORM_MATRIX.map((p) => p.platform);
     for (const need of [
       'whatsapp',
+      'telegram',
       'linkedin',
       'facebook',
       'instagram',
@@ -81,6 +85,34 @@ describe('HomecheffSharePayload + channel formatters', () => {
     const decoded = decodeURIComponent(wa);
     assert.match(decoded, /manieren om mee te doen/);
     assert.match(decoded, /werken-bij\?ref=REFPERSON/);
+  });
+
+  it('Telegram keeps attribution in url and does not repeat it in text', () => {
+    const plain = 'https://homecheff.eu/product/stoofpot';
+    const personalHref = buildTelegramShareUrl(
+      'https://homecheff.eu/werken-bij?ref=REFPERSON',
+      'Tomaten & pesto — 100% huisgemaakt\nhttps://homecheff.eu/werken-bij?ref=REFPERSON',
+    );
+    const companyHref = buildTelegramShareUrlFromPayload(company);
+    for (const href of [buildTelegramShareUrl(plain, 'Gewone tekst'), personalHref, companyHref]) {
+      const parsed = new URL(href);
+      assert.equal(parsed.origin + parsed.pathname, 'https://t.me/share/url');
+      const dest = parsed.searchParams.get('url') || '';
+      const text = parsed.searchParams.get('text') || '';
+      assert.equal(countHttpUrls(text), 0);
+      assert.equal(countHttpUrls(dest), 1);
+      assert.equal(href.includes(encodeURIComponent(dest)), true);
+    }
+    const personalUrl = new URL(personalHref);
+    assert.equal(
+      personalUrl.searchParams.get('url'),
+      'https://homecheff.eu/werken-bij?ref=REFPERSON',
+    );
+    assert.match(personalUrl.searchParams.get('text') || '', /Tomaten & pesto/);
+    assert.match(personalUrl.searchParams.get('text') || '', /100%/);
+    const companyUrl = new URL(companyHref);
+    assert.match(companyUrl.searchParams.get('url') || '', /\/a\/acme-co/);
+    assert.equal(countHttpUrls(companyUrl.searchParams.get('text') || ''), 0);
   });
 
   it('LinkedIn share uses URL endpoint (OG provides preview)', () => {
@@ -150,6 +182,8 @@ describe('HomecheffSharePayload + channel formatters', () => {
     const src = read('components/share/HomecheffVisibleShareSheet.tsx');
     for (const needle of [
       'WhatsApp',
+      'Telegram',
+      'buildTelegramShareUrl',
       'LinkedIn',
       'Facebook',
       'Instagram',

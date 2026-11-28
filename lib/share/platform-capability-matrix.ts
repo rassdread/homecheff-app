@@ -5,6 +5,7 @@
 
 export type SharePlatformId =
   | 'whatsapp'
+  | 'telegram'
   | 'linkedin'
   | 'facebook'
   | 'instagram'
@@ -37,6 +38,16 @@ export const SOCIAL_SHARE_PLATFORM_MATRIX: readonly PlatformCapability[] = [
     fallbackStrategy: 'Open wa.me/?text= with conversational copy + attributed URL',
   },
   {
+    platform: 'telegram',
+    directWebShareSupported: true,
+    urlSupported: true,
+    prefilledTextSupported: true,
+    imageSupported: false,
+    nativeShareRequired: false,
+    fallbackStrategy:
+      'Open https://t.me/share/url with url and text encoded separately. The attributed URL is only in url. Opening Telegram is not a sent-message confirmation.',
+  },
+  {
     platform: 'linkedin',
     directWebShareSupported: true,
     urlSupported: true,
@@ -64,7 +75,7 @@ export const SOCIAL_SHARE_PLATFORM_MATRIX: readonly PlatformCapability[] = [
     imageSupported: false,
     nativeShareRequired: true,
     fallbackStrategy:
-      'Copy caption + offer OG image; invoke Web Share API when available; never claim a direct post',
+      'Copy the caption and explain that Instagram has no web message link. Do not open the device share sheet and do not claim the post was shared.',
   },
   {
     platform: 'tiktok',
@@ -74,7 +85,7 @@ export const SOCIAL_SHARE_PLATFORM_MATRIX: readonly PlatformCapability[] = [
     imageSupported: false,
     nativeShareRequired: true,
     fallbackStrategy:
-      'Copy caption + offer OG image; invoke Web Share API when available; never claim a direct post',
+      'Copy the caption and explain that TikTok has no web message link. Do not open the device share sheet and do not claim the post was shared.',
   },
   {
     platform: 'x',
@@ -102,7 +113,7 @@ export const SOCIAL_SHARE_PLATFORM_MATRIX: readonly PlatformCapability[] = [
     imageSupported: true,
     nativeShareRequired: false,
     fallbackStrategy:
-      'navigator.share({ title, text, url [, files] }) on capable mobile; else visible panel',
+      'Visible HomeCheff panel first. navigator.share only after the explicit device action inside that panel.',
   },
 ] as const;
 

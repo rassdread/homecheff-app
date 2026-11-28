@@ -8,7 +8,6 @@ import AffiliatePromoteChooser from '@/components/share/AffiliatePromoteChooser'
 import HomecheffVisibleShareSheet from '@/components/share/HomecheffVisibleShareSheet';
 import { useOverlayHistoryBack } from '@/hooks/useOverlayHistoryBack';
 import { createPortal } from 'react-dom';
-import { invokeNativeShareOnce } from '@/lib/share/exactly-once-share';
 import { toAbsolutePublicUrl } from '@/lib/share/listing-share';
 
 interface ShareButtonProps {
@@ -76,16 +75,10 @@ export default function ShareButton({
           const absolute = toAbsolutePublicUrl(url);
           inFlightRef.current = true;
           setBusy(true);
-          void invokeNativeShareOnce({ title, text: title, url: absolute })
-            .then((native) => {
-              if (native.ok || native.method === 'cancelled' || native.method === 'busy') return;
-              setSheetUrl(absolute);
-              setSheetOpen(true);
-            })
-            .finally(() => {
-              inFlightRef.current = false;
-              setBusy(false);
-            });
+          setSheetUrl(absolute);
+          setSheetOpen(true);
+          inFlightRef.current = false;
+          setBusy(false);
         }}
         aria-label={isReady ? t('share.via') : 'Delen'}
         className={`
