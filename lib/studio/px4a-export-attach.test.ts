@@ -83,7 +83,7 @@ describe("PX.4A.5 HomeCheff export attach", () => {
 
   it("MarketplaceOfferForm attaches after restore without clearing the listing draft first", () => {
     const form = readFileSync("components/products/marketplace/MarketplaceOfferForm.tsx", "utf8");
-    assert.match(form, /setVideo\(snap\.video\)/);
+    assert.match(form, /setVideo\(projected\.video\)/);
     assert.match(form, /attachPx4aExportVideo/);
     assert.match(form, /clearPx4aExportVideo/);
   });

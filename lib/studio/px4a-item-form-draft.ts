@@ -54,6 +54,8 @@ export type Px4aItemFormDraft = {
   sellerContributionNote: string;
   madeToConsumerSpecifications: boolean;
   rapidlyPerishable: boolean;
+  /** HomeCheff user id that wrote this snapshot. Absent on older drafts. */
+  ownerId?: string;
   /** EctaroShip package class — optional for older drafts */
   parcelPreset?: string;
   weightGrams?: string;
@@ -123,11 +125,23 @@ export function entryResultFromPx4aItemFormDraft(
   return { listingIntent, marketplaceCategory, specializations };
 }
 
+export function readItemDraftOwnerId(user: unknown): string | null {
+  if (!user || typeof user !== 'object' || !('id' in user)) return null;
+  const id = (user as { id?: unknown }).id;
+  return typeof id === 'string' && id.trim() ? id.trim() : null;
+}
+
+function normalizeOwnerId(ownerId: unknown): string | undefined {
+  const id = typeof ownerId === 'string' ? ownerId.trim() : '';
+  return id || undefined;
+}
+
 function normalizeDraft(draft: Px4aItemFormDraftInput, savedAt = Date.now()): Px4aItemFormDraft {
   return {
     ...draft,
     v: 1,
     savedAt,
+    ownerId: normalizeOwnerId(draft.ownerId),
     images: httpsListingImageUrls(draft.images),
     video: serializableListingVideo(draft.video),
   };
@@ -189,4 +203,102 @@ export function clearPx4aItemFormDraft(): void {
   } catch {
     /* ignore */
   }
+}
+
+export type ItemDraftHydrationDraft = {
+  savedAt: number;
+  ownerId?: string | null;
+  title: string;
+  description: string;
+  images: { url: string }[];
+  video: { url: string; thumbnail?: string | null; duration?: number | null } | null;
+};
+
+export type ItemDraftHydrationLocal = {
+  title: string;
+  description: string;
+  imageCount: number;
+  hasVideo: boolean;
+  /** Seller changed title, description, or photos after the last applied snapshot. */
+  edited: boolean;
+};
+
+export type ItemDraftHydrationMemory = {
+  appliedSavedAt: number | null;
+  appliedOwnerId: string | null;
+};
+
+export type ItemDraftFieldSnapshot = {
+  title: string;
+  description: string;
+  images: { url: string }[];
+  video: { url: string; thumbnail?: string | null; duration?: number | null } | null;
+};
+
+export type ItemDraftHydrationPlan =
+  | { action: 'wait' }
+  | { action: 'keep' }
+  | { action: 'reject-foreign'; clearLocal: boolean }
+  | { action: 'apply' };
+
+/**
+ * The restore effect used to copy the stored draft on every run.
+ * `useTranslation()` builds a new `t` each render, and that function was an
+ * effect dependency, so a session refresh or any re-render replaced the
+ * seller's current title, description, and photos.
+ *
+ * Apply one stored snapshot per account. Keep newer input. Never copy a
+ * draft onto a different account.
+ */
+export function planItemDraftHydration(input: {
+  sessionReady: boolean;
+  sessionUserId: string | null;
+  draft: ItemDraftHydrationDraft | null;
+  local: ItemDraftHydrationLocal;
+  memory: ItemDraftHydrationMemory;
+}): ItemDraftHydrationPlan {
+  const sessionUserId = String(input.sessionUserId ?? '').trim();
+  if (!input.sessionReady || !sessionUserId) return { action: 'wait' };
+
+  const memoryOwner = String(input.memory.appliedOwnerId ?? '').trim();
+  if (memoryOwner && memoryOwner !== sessionUserId) {
+    return { action: 'reject-foreign', clearLocal: true };
+  }
+
+  const draft = input.draft;
+  if (!draft) return { action: 'keep' };
+
+  const draftOwner = String(draft.ownerId ?? '').trim();
+  if (!draftOwner || draftOwner !== sessionUserId) {
+    return { action: 'reject-foreign', clearLocal: false };
+  }
+
+  if (input.local.edited) return { action: 'keep' };
+
+  if (input.memory.appliedSavedAt === draft.savedAt && memoryOwner === sessionUserId) {
+    return { action: 'keep' };
+  }
+
+  return { action: 'apply' };
+}
+
+export function projectItemDraftFields(input: {
+  current: ItemDraftFieldSnapshot;
+  draft: ItemDraftHydrationDraft | null;
+  plan: ItemDraftHydrationPlan;
+  pendingVideo: boolean;
+}): ItemDraftFieldSnapshot {
+  if (input.plan.action === 'keep' || input.plan.action === 'wait') return input.current;
+  if (input.plan.action === 'reject-foreign') {
+    if (!input.plan.clearLocal) return input.current;
+    return { title: '', description: '', images: [], video: null };
+  }
+  const draft = input.draft;
+  if (!draft) return input.current;
+  return {
+    title: draft.title,
+    description: draft.description,
+    images: draft.images.map((image) => ({ url: image.url })),
+    video: input.pendingVideo ? input.current.video : (draft.video ?? null),
+  };
 }

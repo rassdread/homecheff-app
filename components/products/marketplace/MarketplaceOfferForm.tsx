@@ -90,9 +90,12 @@ import { trackVerdienCheckListingPublishedIfPending } from '@/lib/verdiencheck/a
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   clearPx4aItemFormDraft,
+  planItemDraftHydration,
+  projectItemDraftFields,
+  readItemDraftOwnerId,
   readPx4aItemFormDraft,
-  shouldRestorePx4aItemFormDraft,
   writePx4aItemFormDraft,
+  type ItemDraftHydrationMemory,
 } from '@/lib/studio/px4a-item-form-draft';
 import {
   clearPx4aExportVideo,
@@ -146,7 +149,7 @@ export default function MarketplaceOfferForm({
   initialTitle,
   onRestartEntry,
 }: Props) {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const { showHcpRewardToast } = useHcpRewardUi();
   const { t, language } = useTranslation();
 
@@ -233,6 +236,24 @@ export default function MarketplaceOfferForm({
   const [rapidlyPerishable, setRapidlyPerishable] = useState(false);
   const [exportPending, setExportPending] = useState(false);
   const exportAttachStarted = React.useRef(false);
+  const itemDraftOwnerId = readItemDraftOwnerId(session?.user) ?? '';
+  const fieldBaseline = React.useRef({
+    title,
+    description,
+    imageCount: images.length,
+  });
+  const sellerEdited = React.useRef(false);
+  if (
+    title !== fieldBaseline.current.title ||
+    description !== fieldBaseline.current.description ||
+    images.length !== fieldBaseline.current.imageCount
+  ) {
+    sellerEdited.current = true;
+  }
+  const hydrationMemory = React.useRef<ItemDraftHydrationMemory>({
+    appliedSavedAt: null,
+    appliedOwnerId: null,
+  });
 
   const fieldConfig = useMemo(
     () =>
@@ -297,17 +318,58 @@ export default function MarketplaceOfferForm({
       new URLSearchParams(window.location.search).get('hc_resume') === '1';
     if (editMode && !resumeAfterStripe) return;
     const pendingExport = readPx4aExportVideo();
-    if (!resumeAfterStripe && !shouldRestorePx4aItemFormDraft() && !pendingExport) return;
-    setExportPending(Boolean(pendingExport));
     const snap = readPx4aItemFormDraft();
-    if (snap) {
+    const plan = planItemDraftHydration({
+      sessionReady: sessionStatus === 'authenticated',
+      sessionUserId: itemDraftOwnerId || null,
+      draft: snap,
+      local: {
+        title,
+        description,
+        imageCount: images.length,
+        hasVideo: Boolean(video?.url),
+        edited: sellerEdited.current,
+      },
+      memory: hydrationMemory.current,
+    });
+    if (plan.action === 'wait') return;
+    if (plan.action === 'reject-foreign') {
+      clearPx4aItemFormDraft();
+      clearPx4aExportVideo();
+      hydrationMemory.current = { appliedSavedAt: null, appliedOwnerId: null };
+      if (plan.clearLocal) {
+        setTitle('');
+        setDescription('');
+        setPrice('');
+        setPlaceName('');
+        setPickupAddress('');
+        setImages([]);
+        setVideo(null);
+        fieldBaseline.current = { title: '', description: '', imageCount: 0 };
+        sellerEdited.current = false;
+      }
+      return;
+    }
+    const projected = projectItemDraftFields({
+      current: {
+        title,
+        description,
+        images: images.map((image) => ({ url: image.url })),
+        video,
+      },
+      draft: snap,
+      plan,
+      pendingVideo: Boolean(pendingExport),
+    });
+    if (plan.action === 'apply' && snap) {
+      setExportPending(Boolean(pendingExport));
       setListingIntent(snap.listingIntent as ListingIntentValue);
       setMarketplaceCategory(snap.marketplaceCategory as MarketplaceCategory);
       setSpecializations(snap.specializations);
       setAcceptedSpecializations(snap.acceptedSpecializations);
       setBarterOpenness(snap.barterOpenness as BarterOpennessValue);
-      setTitle(snap.title);
-      setDescription(snap.description);
+      setTitle(projected.title);
+      setDescription(projected.description);
       setPrice(snap.price);
       setPriceModel(snap.priceModel as PriceModel);
       setAcceptHomeCheffPayment(snap.acceptHomeCheffPayment);
@@ -326,8 +388,8 @@ export default function MarketplaceOfferForm({
       setStock(snap.stock);
       setMaxStock(snap.maxStock);
       setIsActive(snap.isActive);
-      setImages(snap.images.map((image) => ({ url: image.url })));
-      setVideo(snap.video);
+      setImages(projected.images.map((image) => ({ url: image.url })));
+      setVideo(projected.video);
       setAllergens(snap.allergens as EuFoodAllergenId[]);
       setAllergensConfirmed(snap.allergensConfirmed);
       setSellerContributionTypes(snap.sellerContributionTypes as SellerContributionType[]);
@@ -344,6 +406,18 @@ export default function MarketplaceOfferForm({
       if (snap.domesticShippingEnabled === false) {
         setDomesticShippingEnabled(false);
       }
+      hydrationMemory.current = {
+        appliedSavedAt: snap.savedAt,
+        appliedOwnerId: itemDraftOwnerId,
+      };
+      fieldBaseline.current = {
+        title: projected.title,
+        description: projected.description,
+        imageCount: projected.images.length,
+      };
+      sellerEdited.current = false;
+    } else if (pendingExport) {
+      setExportPending(true);
     }
     if (pendingExport && !exportAttachStarted.current) {
       exportAttachStarted.current = true;
@@ -374,7 +448,7 @@ export default function MarketplaceOfferForm({
       window.history.replaceState(null, '', next);
     }, 0);
     return () => window.clearTimeout(stripResume);
-  }, [editMode, t]);
+  }, [editMode, sessionStatus, itemDraftOwnerId]);
 
   const persistItemDraft = (): boolean => {
     if (images.some((image) => image.uploading)) {
@@ -412,6 +486,7 @@ export default function MarketplaceOfferForm({
       sellerContributionNote,
       madeToConsumerSpecifications,
       rapidlyPerishable,
+      ownerId: itemDraftOwnerId || undefined,
       parcelPreset: parcelPreset || '',
       weightGrams,
       lengthCm,

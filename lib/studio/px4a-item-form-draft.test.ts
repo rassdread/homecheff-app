@@ -8,10 +8,15 @@ import {
   entryResultFromPx4aItemFormDraft,
   httpsListingImageUrls,
   isPx4aItemFormDraftPopulated,
+  planItemDraftHydration,
+  projectItemDraftFields,
   readPx4aItemFormDraft,
   serializableListingVideo,
   shouldRestorePx4aItemFormDraft,
   writePx4aItemFormDraft,
+  type ItemDraftFieldSnapshot,
+  type ItemDraftHydrationDraft,
+  type ItemDraftHydrationMemory,
   type Px4aItemFormDraftInput,
 } from './px4a-item-form-draft';
 import { px4aItemReturnResult } from './px4a-item-handoff';
@@ -96,19 +101,30 @@ describe('PX.4A.4D HomeCheff listing draft round-trip', () => {
     assert.equal(px4aItemReturnResult('?px4a=1&px4aResult=ready'), 'ready');
     assert.equal(shouldRestorePx4aItemFormDraft(), true);
     const form = readFileSync('components/products/marketplace/MarketplaceOfferForm.tsx', 'utf8');
-    assert.match(form, /shouldRestorePx4aItemFormDraft\(\)/);
+    assert.match(form, /planItemDraftHydration\(/);
     assert.match(form, /readPx4aExportVideo\(\)/);
     assert.match(form, /attachPx4aExportVideo/);
-    assert.match(form, /setTitle\(snap\.title\)/);
-    assert.match(form, /setDescription\(snap\.description\)/);
+    assert.match(form, /setTitle\(projected\.title\)/);
+    assert.match(form, /setDescription\(projected\.description\)/);
     assert.match(form, /setMarketplaceCategory/);
     assert.match(form, /setPrice\(snap\.price\)/);
     assert.match(form, /setFulfillment/);
     assert.match(form, /setAllergensConfirmed/);
     assert.match(form, /setMadeToConsumerSpecifications/);
     assert.match(form, /setRapidlyPerishable/);
-    assert.match(form, /setImages\(snap\.images/);
-    assert.match(form, /setVideo\(snap\.video\)/);
+    assert.match(form, /setImages\(projected\.images/);
+    assert.match(form, /setVideo\(projected\.video\)/);
+    const restoreEffect = form.slice(
+      form.indexOf('planItemDraftHydration('),
+      form.indexOf('const persistItemDraft'),
+    );
+    assert.ok(restoreEffect.length > 0);
+    assert.match(restoreEffect, /sessionStatus, itemDraftOwnerId/);
+    assert.doesNotMatch(restoreEffect, /\[editMode, t\]/);
+    assert.doesNotMatch(restoreEffect, /setTitle\(snap\.title\)/);
+    assert.doesNotMatch(restoreEffect, /setDescription\(snap\.description\)/);
+    assert.doesNotMatch(restoreEffect, /setImages\(snap\.images/);
+    assert.doesNotMatch(restoreEffect, /setVideo\(snap\.video\)/);
   });
 
   it('D. empty initial write cannot overwrite a populated stored draft', () => {
@@ -274,5 +290,222 @@ describe('PX.4A.4D HomeCheff listing draft round-trip', () => {
       marketplaceCategory: 'CREATE',
       specializations: ['soup'],
     });
+  });
+});
+
+describe('PX.4A draft hydration does not replay over current input', () => {
+  const stored: ItemDraftHydrationDraft = {
+    savedAt: 100,
+    ownerId: 'user-a',
+    title: 'Oud concept',
+    description: 'Oude beschrijving',
+    images: [],
+    video: null,
+  };
+  const photos = [
+    { url: 'https://cdn.example/item-a.jpg' },
+    { url: 'https://cdn.example/item-b.jpg' },
+  ];
+  const edited: ItemDraftFieldSnapshot = {
+    title: 'Videotest koekjes',
+    description: 'Tijdelijke videotest voor de fotovideomaker en het conceptherstel.',
+    images: photos,
+    video: null,
+  };
+
+  function legacyRestore(draft: ItemDraftHydrationDraft): ItemDraftFieldSnapshot {
+    return {
+      title: draft.title,
+      description: draft.description,
+      images: draft.images,
+      video: draft.video,
+    };
+  }
+
+  it('keeps an edited title and description across a session refresh', () => {
+    const memory: ItemDraftHydrationMemory = { appliedSavedAt: stored.savedAt, appliedOwnerId: 'user-a' };
+    const plan = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-a',
+      draft: stored,
+      local: { ...edited, imageCount: edited.images.length, hasVideo: false, edited: true },
+      memory,
+    });
+    const next = projectItemDraftFields({
+      current: edited,
+      draft: stored,
+      plan,
+      pendingVideo: false,
+    });
+    const original = legacyRestore(stored);
+    assert.equal(plan.action, 'keep');
+    assert.equal(next.title, edited.title);
+    assert.equal(next.description, edited.description);
+    assert.notEqual(original.title, next.title);
+    assert.equal(original.title, stored.title);
+  });
+
+  it('keeps two uploaded item photos across a session refresh', () => {
+    const memory: ItemDraftHydrationMemory = { appliedSavedAt: stored.savedAt, appliedOwnerId: 'user-a' };
+    const plan = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-a',
+      draft: { ...stored, images: [] },
+      local: { ...edited, imageCount: 2, hasVideo: false, edited: true },
+      memory,
+    });
+    const next = projectItemDraftFields({
+      current: edited,
+      draft: stored,
+      plan,
+      pendingVideo: false,
+    });
+    assert.equal(plan.action, 'keep');
+    assert.equal(next.images.length, 2);
+    assert.equal(legacyRestore(stored).images.length, 0);
+  });
+
+  it('does not let a delayed restore replace newer seller input', () => {
+    const waiting = planItemDraftHydration({
+      sessionReady: false,
+      sessionUserId: null,
+      draft: stored,
+      local: { title: '', description: '', imageCount: 0, hasVideo: false, edited: false },
+      memory: { appliedSavedAt: null, appliedOwnerId: null },
+    });
+    assert.equal(waiting.action, 'wait');
+    const plan = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-a',
+      draft: stored,
+      local: { ...edited, imageCount: 2, hasVideo: false, edited: true },
+      memory: { appliedSavedAt: null, appliedOwnerId: null },
+    });
+    const next = projectItemDraftFields({
+      current: edited,
+      draft: stored,
+      plan,
+      pendingVideo: false,
+    });
+    assert.equal(plan.action, 'keep');
+    assert.equal(next.title, edited.title);
+    assert.equal(next.images.length, 2);
+    assert.equal(legacyRestore(stored).title, stored.title);
+  });
+
+  it('does not copy a previous account draft onto the next account', () => {
+    const plan = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-b',
+      draft: stored,
+      local: {
+        title: 'Nieuw account',
+        description: 'Eigen tekst',
+        imageCount: 0,
+        hasVideo: false,
+        edited: true,
+      },
+      memory: { appliedSavedAt: stored.savedAt, appliedOwnerId: 'user-a' },
+    });
+    const next = projectItemDraftFields({
+      current: {
+        title: 'Oud concept',
+        description: 'Oude beschrijving',
+        images: photos,
+        video: null,
+      },
+      draft: stored,
+      plan,
+      pendingVideo: false,
+    });
+    assert.equal(plan.action, 'reject-foreign');
+    assert.equal(plan.action === 'reject-foreign' && plan.clearLocal, true);
+    assert.equal(next.title, '');
+    assert.equal(next.description, '');
+    assert.equal(next.images.length, 0);
+    assert.equal(next.video, null);
+  });
+
+  it('adds a Studio video without replacing item photos or text', () => {
+    const draft: ItemDraftHydrationDraft = {
+      ...stored,
+      title: edited.title,
+      description: edited.description,
+      images: photos,
+    };
+    const fresh: ItemDraftFieldSnapshot = { title: '', description: '', images: [], video: null };
+    const opened = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-a',
+      draft,
+      local: { title: '', description: '', imageCount: 0, hasVideo: false, edited: false },
+      memory: { appliedSavedAt: null, appliedOwnerId: null },
+    });
+    const restored = projectItemDraftFields({
+      current: fresh,
+      draft,
+      plan: opened,
+      pendingVideo: true,
+    });
+    const withVideo: ItemDraftFieldSnapshot = {
+      ...restored,
+      video: { url: 'https://cdn.example/export.mp4' },
+    };
+    const refresh = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-a',
+      draft,
+      local: {
+        title: withVideo.title,
+        description: withVideo.description,
+        imageCount: withVideo.images.length,
+        hasVideo: true,
+        edited: false,
+      },
+      memory: { appliedSavedAt: draft.savedAt, appliedOwnerId: 'user-a' },
+    });
+    const afterRefresh = projectItemDraftFields({
+      current: withVideo,
+      draft,
+      plan: refresh,
+      pendingVideo: false,
+    });
+    assert.equal(opened.action, 'apply');
+    assert.equal(restored.title, edited.title);
+    assert.equal(restored.description, edited.description);
+    assert.equal(restored.images.length, 2);
+    assert.equal(restored.video, null);
+    assert.equal(refresh.action, 'keep');
+    assert.equal(afterRefresh.title, edited.title);
+    assert.equal(afterRefresh.images.length, 2);
+    assert.equal(afterRefresh.video?.url, 'https://cdn.example/export.mp4');
+    assert.equal(legacyRestore(draft).video, null);
+  });
+
+  it('applies a newer unedited draft and ignores the previous snapshot', () => {
+    const newer: ItemDraftHydrationDraft = {
+      ...stored,
+      savedAt: 200,
+      title: 'Nieuw concept',
+      description: 'Andere tekst',
+      images: photos,
+    };
+    const plan = planItemDraftHydration({
+      sessionReady: true,
+      sessionUserId: 'user-a',
+      draft: newer,
+      local: { title: stored.title, description: stored.description, imageCount: 0, hasVideo: false, edited: false },
+      memory: { appliedSavedAt: stored.savedAt, appliedOwnerId: 'user-a' },
+    });
+    const next = projectItemDraftFields({
+      current: { title: stored.title, description: stored.description, images: [], video: null },
+      draft: newer,
+      plan,
+      pendingVideo: false,
+    });
+    assert.equal(plan.action, 'apply');
+    assert.equal(next.title, 'Nieuw concept');
+    assert.equal(next.images.length, 2);
+    assert.notEqual(next.title, stored.title);
   });
 });

@@ -89,7 +89,7 @@ describe('PX.4A.4 HomeCheff item handoff', () => {
 
   it('restores the listing snapshot on browser Back without a query string', () => {
     const form = readFileSync('components/products/marketplace/MarketplaceOfferForm.tsx', 'utf8');
-    assert.match(form, /shouldRestorePx4aItemFormDraft/);
+    assert.match(form, /planItemDraftHydration/);
     assert.doesNotMatch(form, /isPx4aItemReturnSearch\(window\.location\.search\)/);
     const draft = readFileSync('lib/studio/px4a-item-form-draft.ts', 'utf8');
     assert.match(draft, /sessionStorage/);
