@@ -4,7 +4,7 @@ import Script from "next/script";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
-import { getCurrentDomain } from "@/lib/seo/metadata";
+import { getCurrentDomain, seoHreflangLanguagesOnEu } from "@/lib/seo/metadata";
 import { mondayStartUtc } from "@/lib/gamification/leaderboard-queries";
 import { hcpLevelFromTotal } from "@/lib/gamification/hcp-level";
 import { hcpPublicLevelTitle } from "@/lib/gamification/hcp-public-label";
@@ -107,14 +107,20 @@ export async function generateMetadata({
         ? `${currentDomain}${user.profileImage}`
         : null;
 
+  const canonicalPath = `/user/${encodeURIComponent(username)}`;
   return {
     title,
     description,
+    alternates: {
+      canonical: `${currentDomain}${canonicalPath}`,
+      languages: seoHreflangLanguagesOnEu(canonicalPath),
+    },
+    robots: { index: true, follow: true },
     openGraph: {
       type: "profile",
       title,
       description,
-      url: `${currentDomain}/user/${encodeURIComponent(username)}`,
+      url: `${currentDomain}${canonicalPath}`,
       siteName: "HomeCheff",
       ...(imageUrl && {
         images: [{ url: imageUrl, width: 400, height: 400, alt: displayName }],

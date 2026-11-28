@@ -33,6 +33,17 @@ const PRIVATE_DISALLOW = [
   '/welkom/',
 ] as const;
 
+/**
+ * Search and user-triggered fetch crawlers. Same public/private split as `*`.
+ * Training crawlers stay in AI_USER_AGENTS and are not tightened or opened further.
+ */
+const SEARCH_USER_AGENTS = [
+  'Googlebot',
+  'Bingbot',
+  'Claude-SearchBot',
+  'Claude-User',
+] as const;
+
 const AI_USER_AGENTS = [
   'GPTBot',
   'OAI-SearchBot',
@@ -51,6 +62,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: [...PRIVATE_DISALLOW],
       },
+      ...SEARCH_USER_AGENTS.map((userAgent) => ({
+        userAgent,
+        allow: '/',
+        disallow: [...PRIVATE_DISALLOW],
+      })),
       ...AI_USER_AGENTS.map((userAgent) => ({
         userAgent,
         allow: '/',

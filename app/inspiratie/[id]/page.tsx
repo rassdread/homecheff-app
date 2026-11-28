@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
-import { getCurrentDomain } from '@/lib/seo/metadata';
+import { getCurrentDomain, seoHreflangLanguagesOnEu } from '@/lib/seo/metadata';
 import InspiratieDetail from '@/components/inspiratie/InspiratieDetail';
 import InspiratiePrintView from '@/components/inspiratie/InspiratiePrintView';
 import { loadPublicContactChannelsForUser } from '@/lib/profile/load-public-contact-channels';
@@ -62,17 +62,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     notFound();
   }
 
+  const currentDomain = await getCurrentDomain();
+  const canonicalPath = `/inspiratie/${params.id}`;
   const mainPhoto = item.photos[0];
   const imageUrl = mainPhoto?.url
-    ? (mainPhoto.url.startsWith('http') ? mainPhoto.url : (await getCurrentDomain()) + mainPhoto.url)
+    ? (mainPhoto.url.startsWith('http') ? mainPhoto.url : currentDomain + mainPhoto.url)
     : undefined;
 
   return {
     title: item.title ? `${item.title} - HomeCheff Inspiratie` : 'Inspiratie-item',
     description: item.description ?? undefined,
+    alternates: {
+      canonical: `${currentDomain}${canonicalPath}`,
+      languages: seoHreflangLanguagesOnEu(canonicalPath),
+    },
+    robots: { index: true, follow: true },
     openGraph: {
       title: item.title ?? 'Inspiratie-item',
       description: item.description ?? undefined,
+      url: `${currentDomain}${canonicalPath}`,
       images: imageUrl ? [{ url: imageUrl, width: 1200, height: 630, alt: item.title ?? 'Inspiratie' }] : [],
     },
   };

@@ -1,6 +1,8 @@
+import type { Metadata } from 'next';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { notFound, redirect } from 'next/navigation';
+import { getCurrentDomain, seoHreflangLanguagesOnEu } from '@/lib/seo/metadata';
 import PublicSellerProfile from '@/components/seller/PublicSellerProfileNew';
 import { loadPublicContactChannelsForUser } from '@/lib/profile/load-public-contact-channels';
 import { getPublicProfileHref, profileFallbackHref } from '@/lib/user/public-profile';
@@ -15,6 +17,32 @@ interface PublicSellerProfilePageProps {
  * Prefer canonical `/user/[username|uuid]`. When a userId is passed (common bug),
  * redirect to the public profile instead of rendering "Seller Not Found".
  */
+export async function generateMetadata({
+  params,
+}: PublicSellerProfilePageProps): Promise<Metadata> {
+  const resolved = await Promise.resolve(params);
+  const sellerId =
+    typeof resolved?.sellerId === 'string' ? resolved.sellerId.trim() : '';
+  const currentDomain = await getCurrentDomain();
+  const path = `/seller/${encodeURIComponent(sellerId)}`;
+  const seller = sellerId
+    ? await prisma.sellerProfile.findUnique({
+        where: { id: sellerId },
+        select: { User: { select: { email: true, bio: true } } },
+      })
+    : null;
+  if (!seller || isCertificationFixtureUser(seller.User)) {
+    return { robots: { index: false, follow: false } };
+  }
+  return {
+    alternates: {
+      canonical: `${currentDomain}${path}`,
+      languages: seoHreflangLanguagesOnEu(path),
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
 export default async function PublicSellerProfilePage({
   params,
 }: PublicSellerProfilePageProps) {

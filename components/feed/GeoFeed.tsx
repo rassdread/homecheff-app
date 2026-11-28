@@ -5204,11 +5204,7 @@ export default function GeoFeed({
       rows = mixedRows;
     }
 
-    if (
-      !session?.user ||
-      feedChip === "inspiration" ||
-      feedChip === "gezocht"
-    ) {
+    if (!session?.user) {
       return rows;
     }
 

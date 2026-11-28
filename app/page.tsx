@@ -4,6 +4,9 @@ import { authOptions } from '@/lib/auth';
 import { NEXTAUTH_SESSION_COOKIE_NAME } from '@/lib/auth/session-cookie-name';
 import HomePageClient from '@/components/home/HomePageClient';
 import HomePublicFooter from '@/components/home/HomePublicFooter';
+import HomepageCrawlableIntro from '@/components/seo/HomepageCrawlableIntro';
+import type { Metadata } from 'next';
+import { MAIN_DOMAIN, seoHreflangLanguagesOnEu } from '@/lib/seo/metadata';
 import { buildHomeFeedEarlyBootstrapInlineScript } from '@/lib/feed/home-feed-early-bootstrap';
 import {
   isLegacyServicesViewChip,
@@ -21,6 +24,15 @@ import { countryOptionLabel } from '@/lib/geo/structured-location';
 import type { ServerIpApproxSeed } from '@/lib/geo/seeded-feed-location';
 
 export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    alternates: {
+      canonical: `${MAIN_DOMAIN}/`,
+      languages: seoHreflangLanguagesOnEu(''),
+    },
+  };
+}
 
 function normalizeHomeFeedChip(raw: string | undefined): FeedViewFilterId | undefined {
   if (!raw) return undefined;
@@ -155,6 +167,7 @@ export default async function HomePage({
         feedWorkspaceVisibilityMode={feedWorkspaceVisibilityMode}
         feedWorkspacePreviewRequested={feedWorkspacePreviewRequested}
       />
+      <HomepageCrawlableIntro />
       <HomePublicFooter />
     </>
   );

@@ -53,6 +53,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(target, 308);
   }
 
+  // Real redirects. Next `redirect()` was returning HTTP 200 plus a meta refresh.
+  if (pathname === '/dorpsplein' || pathname === '/dorpsplein/') {
+    const target = request.nextUrl.clone();
+    target.pathname = '/';
+    if (!target.searchParams.get('chip')) target.searchParams.set('chip', 'sale');
+    return NextResponse.redirect(target, 308);
+  }
+  if (pathname === '/inspiratie' || pathname === '/inspiratie/') {
+    const bron = searchParams.get('bron');
+    const tour = searchParams.get('tour');
+    if (bron === 'dorpsplein' || tour) {
+      const target = request.nextUrl.clone();
+      target.pathname = '/';
+      target.search = '';
+      if (bron === 'dorpsplein') target.searchParams.set('chip', 'sale');
+      if (tour) target.searchParams.set('tour', tour);
+      return NextResponse.redirect(target, 308);
+    }
+  }
+
   // Phase 13T — block API mutations for suspended authenticated users (SSOT in user-suspend-middleware.ts)
   if (shouldBlockSuspendedMutation(pathname, request.method)) {
     // SP.2D-C7 — load jose/next-auth/jwt only when this path actually needs it.

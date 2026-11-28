@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
 import { canonicalLogoUrl, FAVICON_ASSET_Q } from '@/lib/brand/canonical-logo';
-import { MAIN_DOMAIN, getMetadataBaseFromHeaders, seoHreflangLanguagesOnEu } from '@/lib/seo/metadata';
+import { MAIN_DOMAIN, getMetadataBaseFromHeaders } from '@/lib/seo/metadata';
 import { getPlatformDefinition, PLATFORM_KEYWORDS } from '@/lib/seo/platform-definition';
 import { auth } from '@/lib/auth';
 
@@ -124,10 +124,6 @@ export async function generateMetadata(): Promise<Metadata> {
         alternateLocale: ['nl_NL'],
         images: [{ url: canonicalLogoUrl('ogBrand'), width: 1200, height: 630, alt: 'HomeCheff' }],
       },
-      alternates: {
-        canonical: currentDomain,
-        languages: seoHreflangLanguagesOnEu(''),
-      },
       robots: {
         index: true,
         follow: true,
@@ -161,10 +157,6 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'nl_NL',
       alternateLocale: ['en_US'],
       images: [{ url: canonicalLogoUrl('ogBrand'), width: 1200, height: 630, alt: 'HomeCheff' }],
-    },
-    alternates: {
-      canonical: currentDomain,
-      languages: seoHreflangLanguagesOnEu(''),
     },
     robots: {
       index: true,

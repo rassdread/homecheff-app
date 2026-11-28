@@ -131,6 +131,21 @@ export async function collectSitemapLocUrlsAsync(): Promise<string[]> {
     out.push(loc);
   }
 
+  try {
+    const { collectPublicDiscoverySitemapPaths } = await import(
+      '@/lib/seo/public-discovery-query'
+    );
+    const paths = await collectPublicDiscoverySitemapPaths();
+    for (const path of paths) {
+      const loc = absoluteLoc(path);
+      if (seen.has(loc)) continue;
+      seen.add(loc);
+      out.push(loc);
+    }
+  } catch (error) {
+    console.error('[sitemap] public discovery paths skipped', error);
+  }
+
   return out;
 }
 

@@ -13,6 +13,7 @@ export default async function HomePublicFooter() {
   const en = lang === 'en';
 
   const links: Array<[string, string]> = [
+    ['/aanbod', en ? 'Offers' : 'Aanbod'],
     ['/inspiratie', en ? 'Inspiration' : 'Inspiratie'],
     ['/hoe-homecheff-werkt', en ? 'How it works' : 'Hoe het werkt'],
     ['/studio', 'Studio'],

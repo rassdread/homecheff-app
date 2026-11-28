@@ -3,7 +3,7 @@ import { isNativeApp } from "@/lib/native/capacitor";
 const PREFS_KEY = "hc_app_prefs_v1";
 
 export type NativeFeedSortPrefs = {
-  feedChip?: "all" | "sale" | "inspiration";
+  feedChip?: "all" | "sale" | "inspiration" | "gezocht";
   sortBy?: "newest" | "price" | "views" | "distance";
   sortOrder?: "asc" | "desc";
 };

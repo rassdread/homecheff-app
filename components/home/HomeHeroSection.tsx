@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useCreateFlow } from '@/components/create/CreateFlowContext';
 import { useGuestBottomNavPanel } from '@/hooks/useGuestBottomNavPanel';
 import HomeHeroCollapsible from '@/components/home/HomeHeroCollapsible';
+import HomepageEcosystemNavLinks from '@/components/home/HomepageEcosystemNavLinks';
 import { useHeroGeoContext } from '@/lib/home/use-hero-geo-context';
 
 const ctaPrimaryClass = cn(
@@ -29,6 +30,16 @@ export default function HomeHeroSection() {
   const isGuest = status !== 'loading' && !session?.user;
   const isEn = language === 'en';
   const seoEverybodyEats = isEn ? 'Everybody Eats.' : 'Everybody Eats. Iedereen eet mee.';
+  const fallbackTitle = isEn
+    ? 'Discover what people nearby cook, grow, make and do'
+    : 'Ontdek wat mensen bij jou in de buurt koken, groeien, maken en doen';
+  const translatedTitle = heroGeo.city
+    ? t('homePhase1.orientationTitleInCity', { city: heroGeo.city })
+    : t('homePhase1.orientationTitle');
+  const heading =
+    translatedTitle && !translatedTitle.includes('homePhase1.')
+      ? translatedTitle
+      : fallbackTitle;
 
   const handleShareClick = useCallback(() => {
     if (isGuest) {
@@ -57,9 +68,7 @@ export default function HomeHeroSection() {
               id="home-compact-header-title"
               className="min-w-0 flex-1 whitespace-normal text-sm font-semibold leading-snug tracking-tight text-[var(--hc-text)] sm:text-base"
             >
-              {heroGeo.city
-                ? t('homePhase1.orientationTitleInCity', { city: heroGeo.city })
-                : t('homePhase1.orientationTitle')}
+              {heading}
             </h1>
             <p className="sr-only">{t('homeCompactHeader.supportLine')}</p>
             <button
@@ -73,6 +82,8 @@ export default function HomeHeroSection() {
               <span>{t('homePhase1.ctaShare')}</span>
             </button>
           </div>
+
+          <HomepageEcosystemNavLinks tone="onBand" className="mt-1" />
 
           {/* Crawlable SEO copy — not a second visual band */}
           <p className="sr-only">{seoEverybodyEats}</p>
