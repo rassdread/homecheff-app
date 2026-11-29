@@ -52,6 +52,10 @@ const SHARED_LINKS = {
     nl: "Bezorger worden",
     en: "Become a delivery driver",
   },
+  linkBezorging: {
+    nl: "Iets laten ophalen en bezorgen",
+    en: "Have something picked up and delivered",
+  },
   linkLokaal: {
     nl: "Lokaal verdienen",
     en: "Earn locally",

@@ -84,10 +84,18 @@ export function commercialCtaForNamespace(
       secondaryLabel: lang === 'nl' ? 'Pakket laten bezorgen' : 'Local parcel delivery',
     };
   }
-  if (ns === 'localDeliveryPage') {
+  if (ns === 'localDeliveryPage' || ns === 'deliveryChoicePage' || ns === 'furnitureDeliveryPage' || ns === 'businessDeliveryPage') {
     return {
-      primaryHref: '/bezorging/aanvragen',
+      primaryHref: lang === 'nl' ? '/bezorging/aanvragen' : '/en/request-a-delivery',
       primaryLabel: lang === 'nl' ? 'Bezorging aanvragen' : 'Request a delivery',
+      secondaryHref: lang === 'nl' ? '/bezorger-worden' : '/en/become-a-delivery-driver',
+      secondaryLabel: lang === 'nl' ? 'Bezorger worden' : 'Become a delivery driver',
+    };
+  }
+  if (ns === 'deliveryCompanyPage') {
+    return {
+      primaryHref: '/delivery/company/signup',
+      primaryLabel: lang === 'nl' ? 'Bezorgbedrijf aanmelden' : 'Register a delivery company',
       secondaryHref: lang === 'nl' ? '/bezorger-worden' : '/en/become-a-delivery-driver',
       secondaryLabel: lang === 'nl' ? 'Bezorger worden' : 'Become a delivery driver',
     };

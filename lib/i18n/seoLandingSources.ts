@@ -3,6 +3,7 @@
  * Wordt gemerged in `/api/i18n/[lang]` onder namespace-keys (bijv. cookingEarningPage.title).
  */
 
+import { DELIVERY_SEARCH_INTENT_SOURCES } from "@/lib/i18n/deliverySearchIntentSources";
 import { PHASE2_PROGRAMMATIC_SOURCES } from "@/lib/i18n/seoPhase2ClusterSources";
 
 export type Bi = { nl: string; en: string };
@@ -743,16 +744,16 @@ const uniqueProductsPage: Record<string, Bi> = {
 
 const deliveryPartnerPage: Record<string, Bi> = {
   metaTitle: {
-    nl: "Bezorger worden",
-    en: "Become a delivery driver",
+    nl: "Bezorger worden via HomeCheff",
+    en: "Become a courier through HomeCheff",
   },
   metaDescription: {
-    nl: "Word bezorger bij HomeCheff. Voeg voertuigen toe, kies dagen met tijdvakken, en haal op vanaf je vaste adres of je huidige locatie.",
-    en: "Become a delivery driver with HomeCheff. Add vehicles, set days and time windows, and pick up from your usual address or your current location.",
+    nl: "Bezorger worden bij HomeCheff is zelfstandig meedoen vanaf 18 jaar, geen vacature en geen salaris. Je kiest voertuig, dagen en ophaalplek. Van een afgesproken rit gaat 88 procent naar de bezorger.",
+    en: "Becoming a courier with HomeCheff is independent participation from age 18, not a vacancy and not a salary. You choose the vehicle, days and pickup place. Of an agreed trip, 88 percent goes to the courier.",
   },
   title: {
-    nl: "Bezorger worden",
-    en: "Become a delivery driver",
+    nl: "Bezorger worden via HomeCheff",
+    en: "Become a courier through HomeCheff",
   },
   intro: {
     nl: "Open Werken bij HomeCheff en kies Start als bezorger. Je vult je voertuigen, je dagen en de plek waar je opdrachten ophaalt zelf in. HomeCheff is geen werkgever en belooft geen inkomen.",
@@ -767,8 +768,44 @@ const deliveryPartnerPage: Record<string, Bi> = {
     en: "As a private courier you plan your own days and vehicles. If you already run a local delivery company, you register that company so it can receive jobs and use its own drivers. That is independent participation, not a vacancy and not a guaranteed number of trips. Whether there is a trip depends on a real order.",
   },
   linkCompany: {
-    nl: "Bezorgbedrijf aanmelden",
-    en: "Register a delivery company",
+    nl: "Uitleg voor een bezorgbedrijf",
+    en: "Explanation for a delivery company",
+  },
+  workTitle: {
+    nl: "Geen vacature en geen salaris",
+    en: "Not a vacancy and not a salary",
+  },
+  workBody: {
+    nl: "Zoeken op vacature, bijbaan of salaris hoort bij een baan. HomeCheff is geen werkgever en noemt geen uurloon. Commerciële bezorging is beschikbaar vanaf 18 jaar. Je kiest zelf dagen en tijdvakken. Een avond of weekend bestaat alleen als jij dat tijdvak openzet. Er is geen gegarandeerd aantal ritten.",
+    en: "A search for a vacancy, side job or salary belongs to employment. HomeCheff is not an employer and does not state an hourly wage. Commercial delivery is available from 18. You choose your own days and time windows. An evening or weekend exists only when you open that window. There is no guaranteed number of trips.",
+  },
+  vehicleKindsTitle: {
+    nl: "Fiets, auto, bus of aanhanger",
+    en: "Bike, car, van or trailer",
+  },
+  vehicleKindsBody: {
+    nl: "Als particulier voeg je een fiets, e-bike, brommer of scooter, auto, bus of verhuiswagen, of een aanhanger toe. De bus of verhuiswagen is het voertuig voor een grotere lading die in de opgegeven maten past. Het aanmeldscherm van een bezorgbedrijf vraagt nu fiets, e-bike, brommer of scooter, of auto. Een voertuig is van jou. HomeCheff vergoedt de kosten van dat voertuig niet.",
+    en: "As a private courier you add a bike, e-bike, moped or scooter, car, van or moving van, or a trailer. The van or moving van is the vehicle for a larger load that fits the measurements you enter. The delivery-company signup screen currently asks for a bike, e-bike, moped or scooter, or car. The vehicle is yours. HomeCheff does not reimburse the cost of that vehicle.",
+  },
+  payModelTitle: {
+    nl: "Wat je ontvangt van een rit",
+    en: "What you receive from a trip",
+  },
+  payModelBody: {
+    nl: "Van de afgesproken bezorgprijs houdt HomeCheff 12 procent in. De bezorger ontvangt 88 procent. Dat is een deel van die rit, geen salaris en geen vast inkomen. De uitbetaling volgt de afspraak bij de aanmelding en loopt via Stripe op het dashboard. Er staat geen uitbetaaldatum op deze pagina. Of een rit je kosten dekt, reken je zelf na in de VerdienCheck. Voor de vraag of je als zelfstandig koerier start, wijst HomeCheff naar de uitleg van de overheid. Die pagina belooft geen belastinguitkomst.",
+    en: "Of the agreed delivery price, HomeCheff keeps 12 percent. The courier receives 88 percent. That is a share of that trip, not a salary and not a fixed income. The payout follows the agreement made at signup and runs through Stripe on the dashboard. This page states no payout date. Whether a trip covers your costs is something you check yourself in the Earnings check. For the question of starting as an independent courier, HomeCheff points to the government explanation. That page does not promise a tax outcome.",
+  },
+  linkPayCheck: {
+    nl: "VerdienCheck",
+    en: "Earnings check",
+  },
+  linkGovernment: {
+    nl: "Uitleg overheid: pakketbezorger worden",
+    en: "Government explanation: become a parcel courier",
+  },
+  linkHub: {
+    nl: "Laat iets ophalen en bezorgen",
+    en: "Have something picked up and delivered",
   },
   sec1Title: {
     nl: "Wat doe je als bezorger?",
@@ -797,6 +834,10 @@ const deliveryPartnerPage: Record<string, Bi> = {
   linkVerdienenZonder: {
     nl: "Verdienen zonder dropshipping",
     en: "Earn without dropshipping",
+  },
+  linkCooking: {
+    nl: "geld verdienen met koken",
+    en: "earn money by cooking",
   },
   linkHome: {
     nl: "Terug naar de homepage",
@@ -1093,25 +1134,69 @@ const dropshippingAlternativePage: Record<string, Bi> = {
 
 const localDeliveryPage: Record<string, Bi> = {
   metaTitle: {
-    nl: "Pakket laten bezorgen of een kast laten vervoeren",
-    en: "Local parcel delivery and bulky transport",
+    nl: "Een pakket laten ophalen en bezorgen",
+    en: "Have a parcel picked up and delivered",
   },
   metaDescription: {
-    nl: "Laat een pakket bezorgen of vervoer een kast. Kies Pakket of Transport, een ophaalmoment, en een bezorger die bij gewicht, maten en koeling past.",
-    en: "Local parcel delivery, or transport a bulky item such as a cupboard. Choose Parcel or Transport, a pickup time, and a courier who fits the weight, size and cooling.",
+    nl: "Laat een pakket ophalen en bezorgen tussen twee adressen. Dat is een losse koeriersrit, geen verzendlabel en geen pakketpunt. De prijs komt uit de instellingen van de bezorger.",
+    en: "Have a parcel picked up and delivered between two addresses. That is a one-off courier trip, not a shipping label and not a parcel point. The price comes from the courier’s settings.",
   },
   title: {
-    nl: "Pakket laten bezorgen of een kast laten vervoeren",
-    en: "Local parcel delivery, or transport a bulky item",
+    nl: "Een pakket laten ophalen en bezorgen",
+    en: "Have a parcel picked up and delivered",
   },
   intro: {
-    nl: "Je vraagt een lokale bezorger voor een pakket of voor iets groters. Je kiest het moment, de maten en de bezorger. Een bezorger is er alleen als iemand in de buurt beschikbaar is.",
-    en: "You ask a local courier for a parcel or for something larger. You choose the time, the measurements and the courier. A courier appears only when someone nearby is available.",
+    nl: "Je laat een pakket ophalen op het ene adres en afleveren op het andere. Een bezorger verschijnt alleen als iemand in de buurt beschikbaar is en de lading past. HomeCheff maakt geen verzendlabel en koppelt geen pakketpunt.",
+    en: "You have a parcel picked up at one address and dropped off at another. A courier appears only when someone nearby is available and the load fits. HomeCheff does not create a shipping label and does not connect a parcel point.",
   },
+  networkTitle: {
+    nl: "Koerier of een pakketdienst",
+    en: "A courier or a parcel service",
+  },
+  networkBody: {
+    nl: "Een pakketdienst werkt met een label en vaak met een inleverpunt. HomeCheff doet dat niet. Hier vraag je een persoon aan die het pakket op het ene adres ophaalt en naar het andere adres brengt. Ophalen bij iemand anders zijn twee adressen op hetzelfde formulier. Een label is geen boeking.",
+    en: "A parcel service works with a label and often with a drop-off point. HomeCheff does not. Here you request a person who picks the parcel up at one address and brings it to the other. A pickup at someone else is two addresses on the same form. A label is not a booking.",
+  },
+  priceTitle: {
+    nl: "Wat een pakket kost",
+    en: "What a parcel costs",
+  },
+  priceBody: {
+    nl: "Er is geen prijslijst van HomeCheff. Bij een pakket zie je de prijs van de bezorger: een startbedrag, plus een bedrag per kilometer buiten de gratis straal van die bezorger, en minstens het minimum van die bezorger. Heeft de bezorger prijzen niet aanstaan, dan is de prijs niet compleet. Bij Transport, als dat op het formulier staat, stuur jij een bedrag. Dat bedrag geldt pas als het wordt geaccepteerd. Van de afgesproken bezorgprijs houdt HomeCheff 12 procent in en ontvangt de bezorger 88 procent. Deze pagina noemt geen voorbeeldbedrag en belooft niet de laagste prijs.",
+    en: "There is no HomeCheff price list. For a parcel you see the courier’s price: a starting amount, plus an amount per kilometre beyond that courier’s free radius, and at least that courier’s minimum. If the courier has not switched prices on, the price is incomplete. For Transport, when the form shows it, you send an amount. That amount applies only when it is accepted. Of the agreed delivery price, HomeCheff keeps 12 percent and the courier receives 88 percent. This page states no example amount and does not promise the lowest price.",
+  },
+  elsewhereTitle: {
+    nl: "Een aankoop ergens anders",
+    en: "A purchase made somewhere else",
+  },
+  elsewhereBody: {
+    nl: "Een pakket of meubel dat je ergens anders koopt, bijvoorbeeld via een marktplaats, vervoeren is een rit tussen twee adressen. Dat zet het voorwerp niet te koop op HomeCheff. Voor een bank, kast of andere grote lading die in een voertuig moet passen, gebruik je de uitleg over meubels.",
+    en: "Moving a parcel or piece of furniture you bought somewhere else, for example through a marketplace, is a trip between two addresses. That does not list the item for sale on HomeCheff. For a sofa, cupboard or other large load that has to fit a vehicle, use the furniture explanation.",
+  },
+  helpTitle: {
+    nl: "Een bestaande aanvraag, contact en annuleren",
+    en: "An existing request, contact and cancellation",
+  },
+  helpBody: {
+    nl: "Een bestaande aanvraag open je via je eigen aanvraaglink. Die link is privé en staat niet in de sitemap. Annuleren doe je vanuit die aanvraag. Een geannuleerde betaling is geen actieve opdracht. Of er wordt terugbetaald, zie je daar, niet op deze openbare pagina. Een vraag over de dienst stel je via contact.",
+    en: "You open an existing request through your own request link. That link is private and is not in the sitemap. You cancel from that request. A cancelled payment is not an active job. Whether money is refunded is shown there, not on this public page. You ask a question about the service through contact.",
+  },
+  rushTitle: {
+    nl: "Zo snel mogelijk is geen spoedgarantie",
+    en: "As soon as possible is not a rush guarantee",
+  },
+  rushBody: {
+    nl: "Een leeg ophaalmoment betekent zo snel mogelijk. Dat is geen gegarandeerde spoedrit en geen gegarandeerde aankomst op dezelfde dag. Een avond of weekend bestaat alleen als een bezorger dat tijdvak open heeft staan.",
+    en: "An empty pickup time means as soon as possible. That is not a guaranteed rush trip and not a guaranteed same-day arrival. An evening or weekend exists only when a courier has that time window open.",
+  },
+  linkHub: { nl: "Laat iets ophalen en bezorgen", en: "Have something picked up and delivered" },
+  linkFurniture: { nl: "Een meubel laten vervoeren", en: "Have furniture moved" },
+  linkBusiness: { nl: "Zakelijke bezorging", en: "Business delivery" },
+  linkContact: { nl: "Contact", en: "Contact" },
   parcelTitle: { nl: "Pakket en Transport", en: "Parcel and Transport" },
   parcelBody: {
-    nl: "Kies Pakket voor een gewone zending. Kies Transport als het voorwerp groot of zwaar is, of als je eerst wilt overleggen. Bij Transport kun je een privéfoto toevoegen en een bedrag invullen zodra je een prijsvoorstel wilt sturen. Je kunt ook eerst alleen een vraag stellen.",
-    en: "Choose Parcel for an ordinary shipment. Choose Transport when the item is large or heavy, or when you want to agree the details first. For Transport you can add a private photo and enter an amount when you want to send a price proposal. You can also ask a question first.",
+    nl: "Pakket is de gewone zending. Transport staat alleen op het formulier wanneer die keuze openstaat. Dan gebruik je die keuze voor een groot of zwaar voorwerp, of als je eerst wilt overleggen. Bij Transport kun je een privéfoto toevoegen en een bedrag invullen zodra je een prijsvoorstel wilt sturen. Je kunt ook eerst alleen een vraag stellen. Actieve koeling is een filter op bezorgers die dat aanbieden, geen koeltransport.",
+    en: "Parcel is the ordinary shipment. Transport appears on the form only when that choice is open. Then you use it for a large or heavy item, or when you want to agree the details first. For Transport you can add a private photo and enter an amount when you want to send a price proposal. You can also ask a question first. Active cooling is a filter for couriers who offer it, not refrigerated transport.",
   },
   timeTitle: { nl: "Ophaalmoment of een ander moment", en: "A pickup time, or another time" },
   timeBody: {
@@ -1183,6 +1268,7 @@ export const PROGRAMMATIC_PAGE_SOURCES: Record<string, Record<string, Bi>> = {
   deliveryPartnerPage,
   localDeliveryPage,
   dropshippingAlternativePage,
+  ...DELIVERY_SEARCH_INTENT_SOURCES,
   ...PHASE2_PROGRAMMATIC_SOURCES,
 };
 
@@ -1316,6 +1402,41 @@ export const SEO_HUB_PROGRAMMATIC_SECTIONS = [
       en: "Delivery partner & more guides",
     },
     links: [
+      {
+        href: "/bezorging",
+        label: {
+          nl: "Laat iets ophalen en bezorgen",
+          en: "Have something picked up and delivered",
+        },
+      },
+      {
+        href: "/pakket-laten-bezorgen",
+        label: {
+          nl: "Een pakket laten ophalen en bezorgen",
+          en: "Have a parcel picked up and delivered",
+        },
+      },
+      {
+        href: "/meubels-laten-bezorgen",
+        label: {
+          nl: "Een meubel laten vervoeren",
+          en: "Have furniture moved",
+        },
+      },
+      {
+        href: "/zakelijke-bezorging",
+        label: {
+          nl: "Losse zakelijke bezorging",
+          en: "One-off business delivery",
+        },
+      },
+      {
+        href: "/bezorgbedrijf",
+        label: {
+          nl: "Bezorgbedrijf aansluiten",
+          en: "Connect a delivery company",
+        },
+      },
       {
         href: "/bezorger-worden",
         label: {

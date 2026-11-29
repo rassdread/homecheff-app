@@ -60,13 +60,24 @@ export function StandaloneDeliveryRequest({
   transportEnabled = false,
   initialRequestId = '',
   onClose,
+  suppressPublicIntro = false,
+  lockedLanguage,
 }: {
   embedded?: boolean;
   transportEnabled?: boolean;
   initialRequestId?: string;
   onClose?: () => void;
+  /** The public page already renders the heading in the first HTML. */
+  suppressPublicIntro?: boolean;
+  /** Public URL language. A saved preference must not replace these labels. */
+  lockedLanguage?: 'nl' | 'en';
 }) {
   const { t } = useTranslation();
+  const tx = (key: string, nl: string, en: string) => {
+    if (lockedLanguage === 'nl') return nl;
+    if (lockedLanguage === 'en') return en;
+    return t(key, { defaultValue: nl });
+  };
   const search = useSearchParams();
   const [deliveryOpen, setDeliveryOpen] = useState<boolean | null>(null);
   const [serverTransport, setServerTransport] = useState<boolean | null>(null);
@@ -459,9 +470,11 @@ export function StandaloneDeliveryRequest({
   if (!deliveryOpen && !viewingExisting) {
     return (
       <main className="mx-auto max-w-xl px-4 py-8" data-delivery-gate="closed">
-        <h1 className="text-2xl font-bold text-gray-900">{t('deliveryStart.requestLink')}</h1>
+        {suppressPublicIntro ? null : (
+          <h1 className="text-2xl font-bold text-gray-900">{tx('deliveryStart.requestLink', 'Bezorging aanvragen', 'Request a delivery')}</h1>
+        )}
         <p className="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
-          {t('deliveryGate.unavailable')}
+          {tx('deliveryGate.unavailable', 'HomeCheff-bezorging is nog niet beschikbaar.', 'HomeCheff delivery is not available yet.')}
         </p>
       </main>
     );
@@ -471,29 +484,33 @@ export function StandaloneDeliveryRequest({
     <Shell className={embedded ? 'mx-auto max-w-xl px-1 py-2 pb-28' : 'mx-auto max-w-xl px-4 py-8 pb-40'} data-delivery-request="standalone">
       {embedded && onClose ? (
         <button type="button" className="mb-3 min-h-11 text-sm font-semibold text-emerald-800 underline" onClick={onClose}>
-          {t('deliveryFlow.backToFeed', { defaultValue: 'Terug naar de feed' })}
+          {tx('deliveryFlow.backToFeed', 'Terug naar de feed', 'Back to the feed')}
         </button>
       ) : null}
-      <h1 className="text-2xl font-bold text-gray-900">{t('deliveryFlow.requestTitle', { defaultValue: 'Bezorging aanvragen' })}</h1>
+      {suppressPublicIntro ? null : (
+        <>
+      <h1 className="text-2xl font-bold text-gray-900">{tx('deliveryFlow.requestTitle', 'Bezorging aanvragen', 'Request a delivery')}</h1>
       <p className="mt-2 text-sm text-gray-600">
-        {t('deliveryFlow.requestIntro', { defaultValue: 'Lokale bezorging zonder HomeCheff-product. Jij kiest de bezorger. Het ophaalmoment is een verzoek, geen gegarandeerde aankomst.' })}
+        {tx('deliveryFlow.requestIntro', 'Lokale bezorging zonder HomeCheff-product. Jij kiest de bezorger. Het ophaalmoment is een verzoek, geen gegarandeerde aankomst.', 'Local delivery without a HomeCheff product. You choose the courier. The pickup time is a request, not a guaranteed arrival.')}
       </p>
       <p className="mt-2 text-sm text-gray-600">
-        {t('deliveryFlow.requestNotSignup', { defaultValue: 'Dit is een bezorgverzoek, geen aanmelding als bezorger.' })}{' '}
-        <a className="font-medium text-emerald-800 underline" href="/bezorger-worden">{t('deliveryFlow.becomeCourier', { defaultValue: 'Word zelf bezorger' })}</a>
+        {tx('deliveryFlow.requestNotSignup', 'Dit is een bezorgverzoek, geen aanmelding als bezorger.', 'This is a delivery request, not a courier application.')}{' '}
+        <a className="font-medium text-emerald-800 underline" href={lockedLanguage === 'en' ? '/en/become-a-delivery-driver' : '/bezorger-worden'}>{tx('deliveryFlow.becomeCourier', 'Word zelf bezorger', 'Become a courier')}</a>
       </p>
-      {paid && <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t('deliveryFlow.paidNotice', { defaultValue: 'Betaling ontvangen.' })} {statusText}</p>}
-      {cancelled && <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t('deliveryFlow.cancelledNotice', { defaultValue: 'Betaling geannuleerd. Er is geen actieve bezorgopdracht.' })}</p>}
+        </>
+      )}
+      {paid && <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{tx('deliveryFlow.paidNotice', 'Betaling ontvangen.', 'Payment received.')} {statusText}</p>}
+      {cancelled && <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{tx('deliveryFlow.cancelledNotice', 'Betaling geannuleerd. Er is geen actieve bezorgopdracht.', 'Payment cancelled. There is no active delivery.')}</p>}
       {statusText && !paid && !cancelled && <p className="mt-4 text-sm text-gray-700">{statusText}</p>}
 
       {deliveryOpen ? (
       <>
       <label className="mt-6 block text-sm font-medium text-gray-800">
-        Ophaaladres
+        {tx('deliveryFlow.pickupAddress', 'Ophaaladres', 'Pickup address')}
         <GooglePlacesAutocomplete
           value={pickupAddress}
           className="mt-1 w-full"
-          placeholder="Kies een ophaaladres"
+          placeholder={tx('deliveryFlow.pickupPlaceholder', 'Kies een ophaaladres', 'Choose a pickup address')}
           onChange={(address, place) => {
             clearQuote();
             setPickupAddress(place?.formattedAddress || address);
@@ -503,11 +520,11 @@ export function StandaloneDeliveryRequest({
         />
       </label>
       <label className="mt-4 block text-sm font-medium text-gray-800">
-        {t('deliveryFlow.dropoffAddress', { defaultValue: 'Afleveradres' })}
+        {tx('deliveryFlow.dropoffAddress', 'Afleveradres', 'Drop-off address')}
         <GooglePlacesAutocomplete
           value={deliveryAddress}
           className="mt-1 w-full"
-          placeholder="Kies een afleveradres"
+          placeholder={tx('deliveryFlow.dropoffPlaceholder', 'Kies een afleveradres', 'Choose a drop-off address')}
           onChange={(address, place) => {
             clearQuote();
             setDeliveryAddress(place?.formattedAddress || address);
@@ -517,40 +534,40 @@ export function StandaloneDeliveryRequest({
         />
       </label>
       <label className="mt-4 block text-sm font-medium text-gray-800">
-        {t('deliveryFlow.pickupTime', { defaultValue: 'Gewenst ophaalmoment' })}
+        {tx('deliveryFlow.pickupTime', 'Gewenst ophaalmoment', 'Preferred pickup time')}
         <input className="mt-1 w-full rounded-lg border px-3 py-2" type="datetime-local" value={requestedPickupAt} onChange={(event) => {
           clearQuote();
           setSelectedPickupIso(null);
           setRequestedPickupAt(event.target.value);
         }} />
-        <span className="mt-1 block text-xs text-gray-500">{t('deliveryFlow.pickupHint', { defaultValue: 'Laat leeg voor zo snel mogelijk. Een later moment gebruikt de beschikbaarheid van de bezorger, ook als die nu offline is.' })}</span>
+        <span className="mt-1 block text-xs text-gray-500">{tx('deliveryFlow.pickupHint', 'Laat leeg voor zo snel mogelijk. Een later moment gebruikt de beschikbaarheid van de bezorger, ook als die nu offline is. Dat is geen gegarandeerde spoedrit.', 'Leave empty for as soon as possible. A later time uses the courier’s availability, even if they are offline now. That is not a guaranteed rush trip.')}</span>
       </label>
       {transportOn ? (
         <div className="mt-4 rounded-xl border p-3">
-          <p className="text-sm font-medium text-gray-800">{t('deliveryFlow.jobKind', { defaultValue: 'Soort opdracht' })}</p>
+          <p className="text-sm font-medium text-gray-800">{tx('deliveryFlow.jobKind', 'Soort opdracht', 'Kind of job')}</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" className={`min-h-11 rounded-lg border px-3 py-2 ${jobKind === 'SIMPLE' ? 'bg-emerald-700 text-white' : ''}`} onClick={() => { if (jobKind !== 'SIMPLE') clearQuote(); setJobKind('SIMPLE'); }}>{t('deliveryFlow.parcel', { defaultValue: 'Pakket' })}</button>
-            <button type="button" className={`min-h-11 rounded-lg border px-3 py-2 ${jobKind === 'TRANSPORT' ? 'bg-emerald-700 text-white' : ''}`} onClick={() => { if (jobKind !== 'TRANSPORT') clearQuote(); setJobKind('TRANSPORT'); }}>{t('deliveryFlow.transport', { defaultValue: 'Transport' })}</button>
+            <button type="button" className={`min-h-11 rounded-lg border px-3 py-2 ${jobKind === 'SIMPLE' ? 'bg-emerald-700 text-white' : ''}`} onClick={() => { if (jobKind !== 'SIMPLE') clearQuote(); setJobKind('SIMPLE'); }}>{tx('deliveryFlow.parcel', 'Pakket', 'Parcel')}</button>
+            <button type="button" className={`min-h-11 rounded-lg border px-3 py-2 ${jobKind === 'TRANSPORT' ? 'bg-emerald-700 text-white' : ''}`} onClick={() => { if (jobKind !== 'TRANSPORT') clearQuote(); setJobKind('TRANSPORT'); }}>{tx('deliveryFlow.transport', 'Transport', 'Transport')}</button>
           </div>
         </div>
       ) : null}
       <div className="mt-3 grid gap-2">
-        <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="decimal" aria-label="Gewicht in kilogram" placeholder="Gewicht (kg)" value={cargoWeightKg} onChange={(event) => { clearQuote(); setCargoWeightKg(event.target.value); }} />
+        <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="decimal" aria-label={tx('deliveryFlow.weightLabel', 'Gewicht in kilogram', 'Weight in kilograms')} placeholder={tx('deliveryFlow.weightPlaceholder', 'Gewicht (kg)', 'Weight (kg)')} value={cargoWeightKg} onChange={(event) => { clearQuote(); setCargoWeightKg(event.target.value); }} />
         <div className="grid grid-cols-3 gap-2">
-          <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="numeric" aria-label="Lengte in cm" placeholder="L cm" value={cargoLength} onChange={(event) => { clearQuote(); setCargoLength(event.target.value); }} />
-          <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="numeric" aria-label="Breedte in cm" placeholder="B cm" value={cargoWidth} onChange={(event) => { clearQuote(); setCargoWidth(event.target.value); }} />
-          <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="numeric" aria-label="Hoogte in cm" placeholder="H cm" value={cargoHeight} onChange={(event) => { clearQuote(); setCargoHeight(event.target.value); }} />
+          <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="numeric" aria-label={tx('deliveryFlow.lengthLabel', 'Lengte in cm', 'Length in cm')} placeholder={tx('deliveryFlow.lengthPlaceholder', 'L cm', 'L cm')} value={cargoLength} onChange={(event) => { clearQuote(); setCargoLength(event.target.value); }} />
+          <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="numeric" aria-label={tx('deliveryFlow.widthLabel', 'Breedte in cm', 'Width in cm')} placeholder={tx('deliveryFlow.widthPlaceholder', 'B cm', 'W cm')} value={cargoWidth} onChange={(event) => { clearQuote(); setCargoWidth(event.target.value); }} />
+          <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="numeric" aria-label={tx('deliveryFlow.heightLabel', 'Hoogte in cm', 'Height in cm')} placeholder={tx('deliveryFlow.heightPlaceholder', 'H cm', 'H cm')} value={cargoHeight} onChange={(event) => { clearQuote(); setCargoHeight(event.target.value); }} />
         </div>
         {transport ? (
           <>
-            <p className="text-xs text-gray-600">{t('deliveryFlow.askFirst', { defaultValue: 'Je kunt eerst een vraag stellen aan een bezorger. Vul een bedrag in zodra je een voorstel wilt sturen.' })}</p>
+            <p className="text-xs text-gray-600">{tx('deliveryFlow.askFirst', 'Je kunt eerst een vraag stellen aan een bezorger. Vul een bedrag in zodra je een voorstel wilt sturen.', 'You can ask a courier a question first. Enter an amount when you want to send a proposal.')}</p>
             <label className="flex min-h-11 items-center gap-2 text-sm">
               <input type="checkbox" checked={needsCooling} onChange={(event) => { clearQuote(); setNeedsCooling(event.target.checked); }} />
-              {t('deliveryFlow.needsCooling', { defaultValue: 'Actieve koeling nodig' })}
+              {tx('deliveryFlow.needsCooling', 'Actieve koeling nodig', 'Active cooling needed')}
             </label>
-            <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="decimal" aria-label="Voorstel in euro" placeholder="Jouw voorstel in euro" value={proposalEuro} onChange={(event) => setProposalEuro(event.target.value)} />
+            <input className="min-h-11 rounded-lg border px-3 py-2" inputMode="decimal" aria-label={tx('deliveryFlow.proposalLabel', 'Voorstel in euro', 'Proposal in euros')} placeholder={tx('deliveryFlow.proposalPlaceholder', 'Jouw voorstel in euro', 'Your proposal in euros')} value={proposalEuro} onChange={(event) => setProposalEuro(event.target.value)} />
             <label className="text-sm text-gray-700">
-              Privéfoto van de lading
+              {tx('deliveryFlow.privatePhoto', 'Privéfoto van de lading', 'Private photo of the load')}
               <input className="mt-1 block w-full text-sm" type="file" accept="image/jpeg,image/png,image/webp" onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
@@ -565,18 +582,18 @@ export function StandaloneDeliveryRequest({
                 setPhotoIds((current) => [...current, data.photoId]);
               }} />
             </label>
-            {photoIds.length > 0 ? <p className="text-xs text-gray-600">{photoIds.length} privéfoto gekoppeld. Er is geen openbare link.</p> : null}
+            {photoIds.length > 0 ? <p className="text-xs text-gray-600">{photoIds.length} {tx('deliveryFlow.photoLinked', 'privéfoto gekoppeld. Er is geen openbare link.', 'private photo linked. There is no public link.')}</p> : null}
           </>
         ) : null}
       </div>
       <label className="mt-4 block text-sm font-medium text-gray-800">
-        Wat moet worden bezorgd?
+        {tx('deliveryFlow.what', 'Wat moet worden bezorgd?', 'What needs to be delivered?')}
         <textarea className="mt-1 w-full rounded-lg border px-3 py-2" rows={3} value={itemDescription} onChange={(event) => setItemDescription(event.target.value)} />
       </label>
       {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
       <div className="mt-4 space-y-3">
       <button type="button" className="w-full rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-60" disabled={busy} onClick={() => void calculate()}>
-        {t('deliveryFlow.showCouriers', { defaultValue: 'Toon beschikbare bezorgers' })}
+        {tx('deliveryFlow.showCouriers', 'Toon beschikbare bezorgers', 'Show available couriers')}
       </button>
       {history.length > 0 && (
         <div className="rounded-xl border bg-white p-3 text-sm">
@@ -601,7 +618,7 @@ export function StandaloneDeliveryRequest({
               <StartChatButton
                 sellerId={deliverer.userId}
                 sellerName={deliverer.displayName || deliverer.name}
-                label={t('deliveryFlow.askQuestion', { defaultValue: 'Stel een vraag' })}
+                label={tx('deliveryFlow.askQuestion', 'Stel een vraag', 'Ask a question')}
                 courierQuestion
                 showSuccessMessage
               />
@@ -611,10 +628,10 @@ export function StandaloneDeliveryRequest({
                 disabled={busy || (transport && !validProposalPrice)}
                 onClick={() => transport ? sendProposal(deliverer) : chooseCourier(deliverer)}
               >
-                {transport ? t('deliveryFlow.sendProposal', { defaultValue: 'Stuur voorstel' }) : t('deliveryFlow.requestParcel', { defaultValue: 'Vraag pakketbezorging aan' })}
+                {transport ? tx('deliveryFlow.sendProposal', 'Stuur voorstel', 'Send proposal') : tx('deliveryFlow.requestParcel', 'Vraag pakketbezorging aan', 'Request parcel delivery')}
                 {transport && validProposalPrice ? ` · ${eur(proposalCents)}` : ''}
               </button>
-              {transport && !validProposalPrice && <p className="w-full text-sm text-gray-600">{t('deliveryFlow.proposalRequired', { defaultValue: 'Vul bij ‘Jouw voorstel in euro’ een bedrag in om een voorstel te sturen.' })}</p>}
+              {transport && !validProposalPrice && <p className="w-full text-sm text-gray-600">{tx('deliveryFlow.proposalRequired', 'Vul bij ‘Jouw voorstel in euro’ een bedrag in om een voorstel te sturen.', 'Enter an amount under ‘Your proposal in euros’ to send a proposal.')}</p>}
             </div>
           )}
         />
@@ -624,13 +641,13 @@ export function StandaloneDeliveryRequest({
           {rejected.map((courier) => (
             <p key={courier.id} className="text-sm text-gray-800">
               {courier.name}: {courier.reason === 'Lading te zwaar voor dit voertuig'
-                ? t('deliveryFlow.fitTooHeavy', { defaultValue: courier.reason })
+                ? tx('deliveryFlow.fitTooHeavy', courier.reason, 'Load is too heavy for this vehicle')
                 : courier.reason === 'Even afstemmen'
-                  ? t('deliveryFlow.fitConfirm', { defaultValue: courier.reason })
+                  ? tx('deliveryFlow.fitConfirm', courier.reason, 'Needs a check')
                   : courier.reason === 'Past naar verwachting'
-                    ? t('deliveryFlow.fitExpected', { defaultValue: courier.reason })
+                    ? tx('deliveryFlow.fitExpected', courier.reason, 'Expected to fit')
                     : courier.reason === 'Past volgens de opgegeven maten'
-                      ? t('deliveryFlow.fitMeasured', { defaultValue: courier.reason })
+                      ? tx('deliveryFlow.fitMeasured', courier.reason, 'Fits the measurements you entered')
                       : courier.reason}
             </p>
           ))}
@@ -638,8 +655,8 @@ export function StandaloneDeliveryRequest({
       )}
       {couriers && unavailable.length > 0 && (
         <section className="space-y-3 rounded-xl border bg-white p-4" aria-label="Andere ophaalmomenten">
-          <h2 className="font-semibold text-gray-900">{t('deliveryFlow.otherTimes', { defaultValue: 'Andere ophaalmomenten' })}</h2>
-          <p className="text-sm text-gray-600">{t('deliveryFlow.otherTimesHint', { defaultValue: 'Deze bezorgers hebben op andere tijden ruimte volgens hun rooster. Kies een moment om de beschikbaarheid opnieuw te bekijken.' })}</p>
+          <h2 className="font-semibold text-gray-900">{tx('deliveryFlow.otherTimes', 'Andere ophaalmomenten', 'Other pickup times')}</h2>
+          <p className="text-sm text-gray-600">{tx('deliveryFlow.otherTimesHint', 'Deze bezorgers hebben op andere tijden ruimte volgens hun rooster. Kies een moment om de beschikbaarheid opnieuw te bekijken.', 'These couriers have room at other times on their schedule. Choose a time to check availability again.')}</p>
           {unavailable.map(courier => (
             <div key={courier.id}>
               <p className="text-sm font-medium">{courier.name}{courier.matchedVehicleLabel ? ` · ${courier.matchedVehicleLabel}` : ''}</p>
@@ -661,7 +678,7 @@ export function StandaloneDeliveryRequest({
         </section>
       )}
       {couriers?.length === 0 && !unavailable.length && (
-        <p className="text-sm text-gray-600">{t('deliveryFlow.noOtherTime', { defaultValue: 'Ook in de komende week vanaf het gekozen moment is geen ander ophaalmoment gevonden. Je kunt zelf een andere datum of tijd proberen.' })}</p>
+        <p className="text-sm text-gray-600">{tx('deliveryFlow.noOtherTime', 'Ook in de komende week vanaf het gekozen moment is geen ander ophaalmoment gevonden. Je kunt zelf een andere datum of tijd proberen.', 'No other pickup time was found in the coming week from the chosen moment. You can try another date or time.')}</p>
       )}
       {booked && (
         <div className="rounded-xl border bg-white p-4 text-sm shadow-sm">
