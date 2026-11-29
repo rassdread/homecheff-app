@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import {
   getCurrentDomain,
-  getCurrentLanguage,
   seoHreflangLanguagesOnEu,
 } from "@/lib/seo/metadata";
 import { getProgrammaticSeoMeta } from "@/lib/i18n/translations";
+
+/** Dutch slugs stay Dutch without a locale cookie. English lives under /en. */
+function languageForProgrammaticPath(path: string): "nl" | "en" {
+  return path === "/en" || path.startsWith("/en/") ? "en" : "nl";
+}
 
 export async function buildProgrammaticLandingMetadata(
   path: string,
@@ -12,7 +16,7 @@ export async function buildProgrammaticLandingMetadata(
   vars?: Record<string, string>,
   options?: { language?: 'nl' | 'en'; languages?: Record<string, string> },
 ): Promise<Metadata> {
-  const lang = options?.language ?? await getCurrentLanguage();
+  const lang = options?.language ?? languageForProgrammaticPath(path);
   const { title, description } = getProgrammaticSeoMeta(namespace, lang, vars);
   const currentDomain = await getCurrentDomain();
   const canonical = `${currentDomain}${path}`;

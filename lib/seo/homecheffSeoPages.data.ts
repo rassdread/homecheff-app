@@ -485,6 +485,13 @@ export const HOMECHEFF_SEO_PAGE_DEFS: SeoPageDefinition[] = [
           ],
         },
         {
+          title: "Prijs, kosten en de eerste bestelling",
+          paragraphs: [
+            "Zet de prijs op de portie. Reken voor jezelf de ingrediënten, de tijd en de verpakking. Voorbeeld: een maaltijd van €12,50 per portie, op te halen op donderdag tussen 17 en 19 uur. Dat is een voorbeeldbedrag dat jij kiest, geen opbrengst die HomeCheff garandeert.",
+            "De eerste actie is één gerecht, één ophaalmoment en een foto die laat zien wat de koper krijgt. Deel dat met mensen die je al kent en zet hetzelfde aanbod op HomeCheff. Meer routes dan koken, zoals diensten, affiliate of Studio, staan op Bijverdienen vanuit huis.",
+          ],
+        },
+        {
           title: "Verstandig beginnen",
           paragraphs: [
             "Begin met één gerecht en een klein aantal porties, zodat je ziet wat werkt. Lees de regels voor eten verkopen vanuit huis voordat je live gaat. Ook als je af en toe verkoopt, werk je veilig en hygiënisch en vermeld je allergenen.",
@@ -518,6 +525,13 @@ export const HOMECHEFF_SEO_PAGE_DEFS: SeoPageDefinition[] = [
           paragraphs: [
             "What buyers pay is your revenue. Your costs come off that, such as ingredients and packaging, and so does the platform fee HomeCheff charges on each sale. What's left is your profit.",
             "Depending on your situation, that profit counts towards income tax and can affect Dutch benefits (toeslagen). VerdienCheck lets you work that out for your own situation.",
+          ],
+        },
+        {
+          title: "Price, costs and the first order",
+          paragraphs: [
+            "Put the price on the portion. Count ingredients, time and packaging for yourself. Example: a meal at €12.50 per portion, pickup on Thursday between 5 and 7 pm. That is an example amount you choose, not income HomeCheff guarantees.",
+            "The first action is one dish, one pickup window and a photo that shows what the buyer gets. Share it with people you already know and put the same offer on HomeCheff. Routes besides cooking, such as services, affiliate or Studio, are on the side-income guide.",
           ],
         },
         {
@@ -573,7 +587,8 @@ export const HOMECHEFF_SEO_PAGE_DEFS: SeoPageDefinition[] = [
       discover: {
         title: "Wat je kunt plaatsen",
         paragraphs: [
-          "Eten en aanverwante categorieën die het platform ondersteunt; zie de onboarding voor details per type maker.",
+          "Eten, oogst, creaties en diensten. Schrijf de taak of het product, de plek en de prijs. Voorbeeld: een maaltijd om op te halen, of een knipbeurt van 45 minuten voor €35 in je eigen wijk. Dat bedrag is een voorbeeld, geen tarief van HomeCheff.",
+          "Wil je niet zelf iets maken, maar HomeCheff aanbevelen of content maken? Dat zijn andere routes: affiliate en Studio. De keuze staat op Bijverdienen vanuit huis.",
         ],
       },
       cta: {
@@ -615,7 +630,8 @@ export const HOMECHEFF_SEO_PAGE_DEFS: SeoPageDefinition[] = [
       discover: {
         title: "What you can list",
         paragraphs: [
-          "Food and related categories supported by the platform. See onboarding for maker types.",
+          "Food, harvest, creations and services. Write the task or product, the place and the price. Example: a meal for pickup, or a 45-minute haircut for €35 in your own area. That amount is an example, not a HomeCheff rate.",
+          "If you do not want to make something yourself, but want to recommend HomeCheff or make content, those are other routes: affiliate and Studio. The choice is on the side-income guide.",
         ],
       },
       cta: {

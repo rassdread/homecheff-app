@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import SeoLandingTemplate from '@/components/seo/SeoLandingTemplate';
-import { useTranslation } from '@/hooks/useTranslation';
 import {
   getPillarByPath,
   PILLAR_LANDING_BLOCKS,
@@ -22,22 +21,22 @@ export default function PillarLandingPage({
   pagePath?: string;
 }) {
   const pillar = getPillarByPath(path);
-  const { language } = useTranslation();
+  const routeLanguage: 'nl' | 'en' =
+    contentLanguage ?? (path.startsWith('/en/') ? 'en' : 'nl');
 
   useEffect(() => {
-    if (!contentLanguage) return;
     const root = document.documentElement;
     const previous = root.lang;
-    root.lang = contentLanguage;
+    root.lang = routeLanguage;
     return () => {
       root.lang = previous;
     };
-  }, [contentLanguage]);
+  }, [routeLanguage]);
 
   if (!pillar) return null;
 
   const blocks = PILLAR_LANDING_BLOCKS[pillar.namespace];
-  const lang = contentLanguage ?? (language === 'en' ? 'en' : 'nl');
+  const lang = routeLanguage;
   const howToLd = pillar.howToSchema
     ? buildSellerHowToJsonLd(MAIN_DOMAIN, lang)
     : null;
@@ -54,7 +53,7 @@ export default function PillarLandingPage({
         ns={pillar.namespace}
         blocks={blocks}
         pagePath={pagePath ?? path}
-        contentLanguage={contentLanguage}
+        contentLanguage={routeLanguage}
       />
     </>
   );

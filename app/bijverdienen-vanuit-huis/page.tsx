@@ -8,5 +8,11 @@ export async function generateMetadata() {
 }
 
 export default function BijverdienenVanuitHuisPage() {
-  return <ProgrammaticSeoLandingPage namespace="bijverdienenVanuitHuisPage" />;
+  return (
+    <ProgrammaticSeoLandingPage
+      namespace="bijverdienenVanuitHuisPage"
+      contentLanguage="nl"
+      pagePath={PATH}
+    />
+  );
 }

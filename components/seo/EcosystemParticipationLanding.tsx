@@ -226,6 +226,14 @@ export function EcosystemParticipationLanding({
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{tBi(s.whatBody, lang)}</p>
         </section>
         <section className={`mt-4 ${card}`}>
+          <h2 className="text-lg font-bold text-slate-900">{tBi(s.practiceTitle, lang)}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{tBi(s.practiceBody, lang)}</p>
+        </section>
+        <section className={`mt-4 ${card}`}>
+          <h2 className="text-lg font-bold text-slate-900">{tBi(s.aiTitle, lang)}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{tBi(s.aiBody, lang)}</p>
+        </section>
+        <section className={`mt-4 ${card}`}>
           <h2 className="text-lg font-bold text-slate-900">{tBi(s.connectTitle, lang)}</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{tBi(s.connectBody, lang)}</p>
           <p className="mt-3 text-sm font-semibold text-emerald-900">{ECOSYSTEM_LOOP}</p>
@@ -285,6 +293,18 @@ export function EcosystemParticipationLanding({
       <section className={`mt-4 ${card}`}>
         <h2 className="text-lg font-bold text-slate-900">{tBi(s.whatTitle, lang)}</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">{tBi(s.whatBody, lang)}</p>
+      </section>
+      <section className={`mt-4 ${card}`}>
+        <h2 className="text-lg font-bold text-slate-900">{tBi(s.customersTitle, lang)}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">{tBi(s.customersBody, lang)}</p>
+        <p className="mt-3">
+          <a
+            href="https://growth.homecheff.eu/klanten-vinden-zzp"
+            className="font-medium text-emerald-800 underline-offset-2 hover:underline"
+          >
+            {tBi(s.customersLink, lang)}
+          </a>
+        </p>
       </section>
       <section className={`mt-4 ${card}`}>
         <h2 className="text-lg font-bold text-slate-900">{tBi(s.connectTitle, lang)}</h2>

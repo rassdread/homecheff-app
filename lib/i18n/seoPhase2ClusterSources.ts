@@ -40,6 +40,34 @@ const SHARED_LINKS = {
     nl: "producten verkopen zonder webshop bouwen",
     en: "selling products without building a webshop",
   },
+  linkAffiliate: {
+    nl: "Affiliate: verdien mee als iemand betaald gebruikmaakt van HomeCheff",
+    en: "Affiliate: earn when someone makes qualifying paid use of HomeCheff",
+  },
+  linkStudio: {
+    nl: "Studio: content maken voor een echt aanbod",
+    en: "Studio: make content for a real offer",
+  },
+  linkBezorger: {
+    nl: "Bezorger worden",
+    en: "Become a delivery driver",
+  },
+  linkLokaal: {
+    nl: "Lokaal verdienen",
+    en: "Earn locally",
+  },
+  linkVakmanschap: {
+    nl: "Persoonlijk vakmanschap en diensten",
+    en: "Personal craft and services",
+  },
+  linkWerken: {
+    nl: "Werken bij HomeCheff (vacatures en zelfstandig meedoen)",
+    en: "Careers at HomeCheff (vacancies and independent participation)",
+  },
+  linkVerdienCheck: {
+    nl: "VerdienCheck: welke route past bij jou",
+    en: "Earning Check: which route fits you",
+  },
 } satisfies Record<string, Bi>;
 
 const etenVerkopenVanuitHuisPage: Record<string, Bi> = {
@@ -305,24 +333,56 @@ const thuisgekooktEtenVerkopenPage: Record<string, Bi> = {
 
 const bijverdienenVanuitHuisPage: Record<string, Bi> = {
   metaTitle: {
-    nl: "Bijverdienen vanuit huis | Lokaal en concreet | HomeCheff",
-    en: "Side income from home | Local and concrete | HomeCheff",
+    nl: "Bijverdienen vanuit huis met talent, netwerk of eigen aanbod | HomeCheff",
+    en: "Side income from home with a skill, network or your own offer | HomeCheff",
   },
   metaDescription: {
-    nl: "Bijverdienen vanuit huis met eten, tuin of creatief, zonder dropshipping-illusies. Start klein op HomeCheff.",
-    en: "Side income from home with food, garden or creative work, without dropshipping illusions. Start small on HomeCheff.",
+    nl: "Online en vanuit huis bijverdienen: eigen aanbod, diensten, affiliate, bezorgen of Studio. Kies een manier die bij je past. Geen gegarandeerd inkomen.",
+    en: "Earn online and from home: your own offer, services, affiliate, delivery or Studio. Pick a way that fits. No guaranteed income.",
   },
   title: {
-    nl: "Bijverdienen vanuit huis: geld verdienen vanuit huis zonder onrealistische beloftes",
-    en: "Side income from home: earning from home without unrealistic promises",
+    nl: "Bijverdienen vanuit huis met jouw talent, netwerk of eigen aanbod",
+    en: "Side income from home with your skill, network or your own offer",
   },
   intro: {
-    nl: "Bijverdienen is geen magische knop: het is tijd inwisselen voor euro’s, met een aanbod dat mensen willen herhalen. Of je nu kookt, oogst of maakt, het patroon is hetzelfde: klein beginnen, duidelijke afspraken, en groei via reputatie in plaats van via advertentie-bidding op identieke producten.",
-    en: "Side income is not a magic button: it is trading time for money with an offer people want to repeat. Whether you cook, harvest or make, the pattern is the same: start small, clear agreements, grow through reputation instead of ad bidding on identical products.",
+    nl: "Online geld verdienen vanuit huis begint met een keuze, niet met een belofte. Je kunt iets zelf maken of koken, een dienst aanbieden, mensen naar HomeCheff brengen via het affiliateprogramma, lokaal bezorgen, of met Studio content maken voor een echt aanbod. HomeCheff betaalt niet voor views, enquêtes, chat of spelletjes, en er is geen cryptoroute. Wat je verdient hangt af van wat je aanbiedt en of iemand daarvoor betaalt.",
+    en: "Earning online from home starts with a choice, not a promise. You can make or cook something, offer a service, bring people to HomeCheff through the affiliate programme, deliver locally, or use Studio to make content for a real offer. HomeCheff does not pay for views, surveys, chat or games, and there is no crypto route. What you earn depends on what you offer and whether someone pays for it.",
+  },
+  secRoutesTitle: {
+    nl: "Welke manier past bij jou?",
+    en: "Which way fits you?",
+  },
+  secRoutesBody: {
+    nl: "Eigen producten of maaltijden passen als je iets tastbaars levert. Diensten passen als mensen je tijd of vak willen, zoals knippen, opmaken, masseren, repareren of lesgeven. Affiliate past als je een netwerk hebt en HomeCheff wilt aanbevelen: commissie ontstaat alleen bij kwalificerend betaald gebruik, niet bij een klik of een aanmelding. Bezorgen past als je ritten wilt doen, als particulier of met een bezorgbedrijf. Studio past als je beelden of video maakt, voor je eigen aanbod of als creatieve opdracht. Kies één route en lever die eerst betrouwbaar.",
+    en: "Your own products or meals fit when you deliver something tangible. Services fit when people want your time or craft, such as hair, makeup, massage, repair or lessons. Affiliate fits when you have a network and want to recommend HomeCheff: commission only arises from qualifying paid use, not from a click or a signup. Delivery fits when you want trips, as a private courier or with a delivery company. Studio fits when you make images or video, for your own offer or as a creative job. Pick one route and deliver it reliably first.",
+  },
+  secHomeWorkTitle: {
+    nl: "Thuiswerken is iets anders dan zelfstandig meedoen",
+    en: "Working from home is different from taking part independently",
+  },
+  secHomeWorkBody: {
+    nl: "Een vacature is een baan bij een werkgever, met loon en afspraken die daarbij horen. Op HomeCheff bied je zelf iets aan, of je meldt je aan als bezorger of bezorgbedrijf. Dat is geen dienstverband en geen gegarandeerd salaris. Echte vacatures van HomeCheff staan apart onder Werken bij. Gebruik die pagina niet alsof elk bijverdienpad een baan is.",
+    en: "A vacancy is a job with an employer, with pay and the agreements that come with it. On HomeCheff you offer something yourself, or you sign up as a courier or delivery company. That is not employment and not a guaranteed salary. Real HomeCheff vacancies are listed separately under Careers. Do not treat every earning path as a job.",
+  },
+  secSideTitle: {
+    nl: "Naast een baan, met weinig uren",
+    en: "Alongside a job, with few hours",
+  },
+  secSideBody: {
+    nl: "Een side hustle werkt als je van tevoren vastlegt hoeveel avonden of weekenden je kunt leveren. Een vast ophaalmoment, een beperkt dienstenmenu of een paar bezorgblokken is concreter dan “altijd beschikbaar”. Begin met één aanbod dat je naast je werk kunt herhalen. Voorbeeld: twee avonden per week een maaltijd of een knipafspraak, tegen een prijs die jij zelf zet. Dat bedrag is een voorbeeld, geen opbrengst die HomeCheff garandeert.",
+    en: "A side hustle works when you decide in advance how many evenings or weekends you can deliver. A fixed pickup window, a short service menu or a few delivery blocks is more concrete than “always available”. Start with one offer you can repeat alongside your job. Example: two evenings a week for a meal or a haircut, at a price you set yourself. That amount is an example, not income HomeCheff guarantees.",
+  },
+  secSituationTitle: {
+    nl: "Student, pensioen of weinig tijd",
+    en: "Student, pension or little time",
+  },
+  secSituationBody: {
+    nl: "Dezelfde routes kunnen passen bij een student, iemand met een uitkering of iemand met pensioen, maar de gevolgen voor belasting en toeslagen verschillen. HomeCheff rekent dat niet voor je uit. Kijk bij de Belastingdienst wat “overig werk” betekent en, als je een uitkering hebt, bij het UWV voordat je start. De VerdienCheck op HomeCheff helpt je een route kiezen. Het is geen fiscaal advies.",
+    en: "The same routes can fit a student, someone on benefits or someone with a pension, but the tax and benefit consequences differ. HomeCheff does not calculate that for you. Check the Dutch tax authority on “other work” and, if you receive benefits, the UWV before you start. The Earning Check on HomeCheff helps you pick a route. It is not tax advice.",
   },
   sec1Title: {
-    nl: "Geld verdienen vanuit huis: de drie realistische routes op HomeCheff",
-    en: "Earning from home: three realistic routes on HomeCheff",
+    nl: "Eigen aanbod: eten, tuin of creaties",
+    en: "Your own offer: food, garden or creations",
   },
   sec1Body: {
     nl: "Chef (eten), Garden (tuinproducten), Designer (creatief). Je hoeft niet alles tegelijk. Het sterkste bijverdienen ontstaat wanneer je één route scherp kiest en wekelijks kunt leveren wat je belooft, niet wanneer je profiel een kerstboom van categorieën is.",
@@ -386,24 +446,24 @@ const bijverdienenVanuitHuisPage: Record<string, Bi> = {
   ...SHARED_LINKS,
   stepsTitle: { nl: "Stappenplan", en: "Step-by-step plan" },
   step1: {
-    nl: "Kies één rol (Chef/Garden/Designer) en één eerste product.",
-    en: "Pick one role (Chef/Garden/Designer) and one first product.",
+    nl: "Kies één route: eigen aanbod, een dienst, affiliate, bezorgen of Studio.",
+    en: "Pick one route: your own offer, a service, affiliate, delivery or Studio.",
   },
   step2: {
-    nl: "Bereken tijd + kosten en zet een realistische prijs.",
-    en: "Calculate time + cost and set a realistic price.",
+    nl: "Zet de prijs of de afspraak die bij die route hoort. Gebruik voorbeeldbedragen alleen als voorbeeld.",
+    en: "Set the price or agreement that belongs to that route. Use example amounts only as examples.",
   },
   step3: {
-    nl: "Publiceer op HomeCheff met duidelijke ophaal-info.",
-    en: "Publish on HomeCheff with clear pickup info.",
+    nl: "Zet de eerste actie live: een aanbod, je affiliate-link, een bezorgprofiel of een Studio-video bij een echt product.",
+    en: "Put the first action live: a listing, your affiliate link, a delivery profile or a Studio video for a real product.",
   },
   step4: {
-    nl: "Vraag 10 mensen in je buurt om te testen.",
-    en: "Ask 10 nearby people to test.",
+    nl: "Laat het zien aan een paar mensen die het echt kunnen gebruiken.",
+    en: "Show it to a few people who can actually use it.",
   },
   step5: {
-    nl: "Verbeter communicatie en breid pas daarna uit.",
-    en: "Improve communication and only then expand.",
+    nl: "Herhaal wat werkt. Breid pas uit als die eerste route betrouwbaar loopt.",
+    en: "Repeat what works. Expand only when that first route runs reliably.",
   },
   mistakesTitle: { nl: "Veelgemaakte fouten", en: "Common mistakes" },
   mistakesBody: {

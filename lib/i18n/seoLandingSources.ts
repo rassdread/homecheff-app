@@ -128,6 +128,18 @@ const homeEarningPage: Record<string, Bi> = {
     nl: "Dropshipping is vaak anoniem en gevoelig voor prijsconcurrentie. HomeCheff draait om persoonlijk, lokaal en uniek: direct contact en een aanbod dat jij zelf maakt of oogst.",
     en: "Dropshipping is often anonymous and price-sensitive. HomeCheff is personal, local and unique: direct contact and offers you cook or grow yourself.",
   },
+  sectionOwnVsAffiliateTitle: {
+    nl: "Eigen product, affiliate of dropshipping",
+    en: "Your own product, affiliate or dropshipping",
+  },
+  sectionOwnVsAffiliateText: {
+    nl: "Deze pagina gaat over verdienen met iets dat jij zelf maakt, kookt of oogst, zonder een product van een anonieme leverancier door te verkopen. Affiliate is een andere route: je brengt mensen naar HomeCheff en commissie ontstaat alleen als zij kwalificerend betaald gebruikmaken van een HomeCheff-dienst. Dat is geen Amazon-programma en geen betaling per klik. Dropshipping blijft een doorverkoopmodel zonder dat persoonlijke aanbod. Kies één verhaal. De vergelijking met andere platforms staat op de aparte pagina Alternatief voor dropshipping.",
+    en: "This page is about earning with something you make, cook or grow yourself, without reselling a product from an anonymous supplier. Affiliate is a different route: you bring people to HomeCheff and commission only arises when they make qualifying paid use of a HomeCheff service. That is not an Amazon programme and not pay-per-click. Dropshipping stays a resale model without that personal offer. Pick one story. The comparison with other platforms lives on the separate Alternative to dropshipping page.",
+  },
+  linkAffiliateRoute: {
+    nl: "Affiliateprogramma",
+    en: "Affiliate programme",
+  },
   sectionHowCustomersTitle: {
     nl: "Hoe vind je klanten?",
     en: "How do you find customers?",
@@ -289,6 +301,14 @@ const cookingEarningPage: Record<string, Bi> = {
   intro: {
     nl: "Als je thuis kookt voor anderen, win je op smaak, versheid en vertrouwen, niet op wie de laagste prijs heeft voor een anonieme schaal. Het echte werk zit in duidelijke afspraken: wat lever je, wanneer, waar haal je op, en hoe blijft het veilig en voorspelbaar voor klanten.",
     en: "When you cook for others, you win on taste, freshness and trust, not on who has the lowest price for anonymous scale. The real work is clear agreements: what you deliver, when, where pickup happens, and how it stays safe and predictable.",
+  },
+  secPriceTitle: {
+    nl: "Prijs, kosten en een eerste bestelling",
+    en: "Price, costs and a first order",
+  },
+  secPriceBody: {
+    nl: "Zet de prijs op de portie, niet op een vage “vanaf”-belofte. Reken voor jezelf de ingredienten, de tijd en de verpakking. Voorbeeld: een maaltijd van €12,50 per portie, op te halen op donderdag tussen 17 en 19 uur. Dat is een voorbeeldbedrag dat jij kiest, geen opbrengst die HomeCheff garandeert. De eerste actie is één gerecht, één ophaalmoment en een foto die laat zien wat de koper krijgt. Deel dat met mensen die je al kent, en zet hetzelfde aanbod op HomeCheff zodat iemand in de buurt het kan vinden.",
+    en: "Put the price on the portion, not on a vague “from” promise. Count ingredients, time and packaging for yourself. Example: a meal at €12.50 per portion, pickup on Thursday between 5 and 7 pm. That is an example amount you choose, not income HomeCheff guarantees. The first action is one dish, one pickup window and a photo that shows what the buyer gets. Share it with people you already know, and put the same offer on HomeCheff so someone nearby can find it.",
   },
   sec1Title: {
     nl: "Hoe werkt het in de praktijk?",
@@ -465,6 +485,14 @@ const localProductsPage: Record<string, Bi> = {
   sec1Body: {
     nl: "Groente en fruit in seizoen, kruiden, planten en stekjes, soms jams of andere verwerkte producten als je regels en planning aankunt. Begin met wat je betrouwbaar kunt leveren, kwaliteit boven volume.",
     en: "Seasonal veg and fruit, herbs, plants and cuttings, sometimes preserves if rules and planning allow. Start with what you can deliver reliably, quality over volume.",
+  },
+  secCuttingsTitle: {
+    nl: "Planten, stekjes en een prijs per stuk",
+    en: "Plants, cuttings and a price per piece",
+  },
+  secCuttingsBody: {
+    nl: "Een stek of plant verkoop je per stuk, met de soortnaam en of de koper hem zelf komt ophalen. Voorbeeld: drie basilicumstekken voor €4, op te halen op zaterdag. Dat is een voorbeeld, geen vaste marktprijs. Zeg erbij of de plant binnen of buiten staat en wanneer hij klaar is. Zo voorkom je dat iemand een kas-belofte verwacht die je niet waarmaakt.",
+    en: "You sell a cutting or plant per piece, with the variety name and whether the buyer collects it. Example: three basil cuttings for €4, pickup on Saturday. That is an example, not a fixed market price. Say whether the plant lives indoors or outdoors and when it is ready. That avoids a greenhouse promise you cannot keep.",
   },
   sec2Title: {
     nl: "Supermarkt vs lokaal (zonder overdrijven)",
@@ -730,6 +758,18 @@ const deliveryPartnerPage: Record<string, Bi> = {
     nl: "Open Werken bij HomeCheff en kies Start als bezorger. Je vult je voertuigen, je dagen en de plek waar je opdrachten ophaalt zelf in. HomeCheff is geen werkgever en belooft geen inkomen.",
     en: "Open Careers and choose Start as a delivery driver. You enter your vehicles, your days and the place you pick up deliveries. HomeCheff is not an employer and does not promise income.",
   },
+  companyTitle: {
+    nl: "Particulier of met een bezorgbedrijf",
+    en: "As a private courier or with a delivery company",
+  },
+  companyBody: {
+    nl: "Als particulier plan je je eigen dagen en voertuigen. Heb je al een lokaal bezorgbedrijf, dan meld je dat bedrijf aan zodat het opdrachten kan ontvangen en eigen chauffeurs inzet. Dat is zelfstandig meedoen, geen vacature en geen gegarandeerd aantal ritten. Of er een rit is, hangt af van een echte bestelling.",
+    en: "As a private courier you plan your own days and vehicles. If you already run a local delivery company, you register that company so it can receive jobs and use its own drivers. That is independent participation, not a vacancy and not a guaranteed number of trips. Whether there is a trip depends on a real order.",
+  },
+  linkCompany: {
+    nl: "Bezorgbedrijf aanmelden",
+    en: "Register a delivery company",
+  },
   sec1Title: {
     nl: "Wat doe je als bezorger?",
     en: "What do you do as a delivery partner?",
@@ -904,6 +944,14 @@ const dropshippingAlternativePage: Record<string, Bi> = {
   title: {
     nl: "Alternatief voor dropshipping: lokaal verkopen met echte producten en contact",
     en: "Alternative to dropshipping: sell locally with real products and contact",
+  },
+  secPlatformsTitle: {
+    nl: "Platform, eigen aanbod of affiliate",
+    en: "A platform, your own offer, or affiliate",
+  },
+  secPlatformsBody: {
+    nl: "Een ander verkoopplatform wisselt vooral de etalage. Deze pagina gaat over een ander model: iets dat jij zelf maakt of oogst, met contact in de buurt. Affiliate is weer iets anders. Dan verkoop je HomeCheff niet als product van een anonieme leverancier, maar breng je mensen naar HomeCheff. Commissie volgt alleen op kwalificerend betaald gebruik. De pagina Verdienen zonder dropshipping werkt dat eigen-aanbodpad verder uit, zonder dezelfde tekst hier te herhalen.",
+    en: "Another sales platform mainly changes the shop window. This page is about a different model: something you make or grow yourself, with contact nearby. Affiliate is different again. You do not sell HomeCheff as a product from an anonymous supplier. You bring people to HomeCheff. Commission follows only qualifying paid use. The page Earn without dropshipping develops that own-offer path further, without repeating the same text here.",
   },
   intro: {
     nl: "Dropshipping belooft snel schaal; in de praktijk betekent het vaak lage marges, leveringsstress en nul band met je klant. Een lokaal alternatief is simpel uit te leggen: je verkoopt iets dat je zelf maakt of oogst, mensen kennen je buurt, en je concurrentie is niet de hele wereld tegelijk.",

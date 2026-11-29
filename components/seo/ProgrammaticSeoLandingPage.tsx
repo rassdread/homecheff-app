@@ -12,12 +12,13 @@ export default function ProgrammaticSeoLandingPage({
   namespace,
   interpolation,
   pagePath,
-  contentLanguage,
+  contentLanguage = "nl",
 }: {
   namespace: SeoLandingNs;
   /** Vervangt `{{city}}` enz. in vertalingen (stad-pagina’s). */
   interpolation?: Record<string, string>;
   pagePath?: string;
+  /** Route language. Dutch slugs default to nl so the first HTML already contains the copy. */
   contentLanguage?: 'nl' | 'en';
 }) {
   const blocks = SEO_LANDING_BLOCKS[namespace];

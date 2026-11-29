@@ -82,6 +82,17 @@ export default function HomecheffSeoLanding({ page, locale }: Props) {
               <FoodCategoryContextBlock variant={foodContextVariant} />
             ) : null}
 
+            {page.id === "geld-koken" || page.id === "verkopen-huis" ? (
+              <p className="mt-6">
+                <Link
+                  href="/bijverdienen-vanuit-huis"
+                  className="font-medium text-emerald-800 underline-offset-2 hover:underline"
+                >
+                  {locale === "nl" ? "Bijverdienen vanuit huis" : "Side income from home"}
+                </Link>
+              </p>
+            ) : null}
+
             {bodySections.map((section, si) => (
               <section key={si} className="mt-12">
                 <h2 className="text-2xl font-bold text-gray-900">{section.title}</h2>

@@ -118,6 +118,18 @@ const earnLocallyPage: Record<string, Bi> = {
     nl: 'Thuisgemaakte maaltijden, tuinoogst, handwerk, praktische hulp, workshops, bezorgen als koerier, of ruilen en directe afspraken. Kies wat bij jou past; de persoon achter het aanbod blijft centraal.',
     en: 'Home-prepared meals, garden harvest, handmade work, practical help, workshops, delivery as a courier, or barter and direct arrangements. Choose what fits you; the person behind the offer stays central.',
   },
+  sectionServicesTitle: {
+    nl: 'Diensten: van knippen tot repareren',
+    en: 'Services: from haircuts to repairs',
+  },
+  sectionServicesBody: {
+    nl: 'Een dienst is een afspraak, geen voorraad. Schrijf wat je doet, in welke buurt, hoe lang het duurt en wat het kost. Voorbeelden: knippen aan huis, opmaken voor een feest, een massage, computerhulp of een kleine reparatie. Voorbeeldprijs: €35 voor een knipbeurt van 45 minuten in je eigen wijk. Dat is een voorbeeld dat jij zelf kiest, geen tarief van HomeCheff. Zet het aanbod op de marketplace en gebruik Growth als je zakelijke klanten wilt zoeken. De uitgebreide gids voor ZZP-klanten staat op Growth, niet als kopie op deze pagina.',
+    en: 'A service is an appointment, not stock. Write what you do, in which neighbourhood, how long it takes and what it costs. Examples: a home haircut, makeup for a party, a massage, computer help or a small repair. Example price: €35 for a 45-minute haircut in your own area. That is an example you choose, not a HomeCheff rate. Put the offer on the marketplace and use Growth when you want to look for business customers. The longer freelancer-customer guide lives on Growth, not as a copy on this page.',
+  },
+  linkServices: { nl: 'Aanbod plaatsen', en: 'Publish an offer' },
+  linkGrowthGuide: { nl: 'Klanten vinden als ZZP op Growth', en: 'Find customers as a freelancer on Growth' },
+  linkAffiliateLocal: { nl: 'Affiliate', en: 'Affiliate' },
+  linkFaq: { nl: 'Veelgestelde vragen', en: 'Frequently asked questions' },
   sectionFeesTitle: { nl: 'Fees en uitbetaling', en: 'Fees and payouts' },
   sectionFeesBody: {
     nl: 'Particulieren: 12% platformfee op betaalde checkout (betaalkosten voor de koper). Zakelijke plannen: 9%, 7% of 5% plus maandabonnement. Uitbetaling via Stripe Connect wanneer je checkout gebruikt. Geen verborgen discovery-beloftes.',
@@ -206,6 +218,14 @@ const personalCraftPage: Record<string, Bi> = {
   sectionFormsBody: {
     nl: 'Keuken (thuisgemaakt eten), tuin (oogst en planten), studio (creaties), praktische diensten (reparatie, klusjes), kennis (lessen en coaching) en buurthulp via Gezocht.',
     en: 'Kitchen (home-prepared food), garden (harvest and plants), studio (creations), practical services (repair, chores), knowledge (lessons and coaching) and neighbour help via Wanted.',
+  },
+  sectionOfferTitle: {
+    nl: 'Een dienst aanbieden die iemand kan boeken',
+    en: 'Offer a service someone can book',
+  },
+  sectionOfferBody: {
+    nl: 'Schrijf de taak, de plek en de prijs in één zin. Voorbeeld: “Ik knip en föhn aan huis in Utrecht-Oost, 45 minuten, €35.” Of: “Ik maak een korte video van je productfoto’s voor je HomeCheff-aanbod.” Studio is daarvoor het gereedschap. Het gereedschap zelf betaalt je niet. Iemand betaalt voor de opdracht of voor het aanbod dat je ermee laat zien. Cadeaus en maaltijden voor de buurt horen op de marketplace, zodat een koper ze kan vinden zonder eerst een maker te zijn.',
+    en: 'Write the task, the place and the price in one sentence. Example: “I cut and style hair at home in east Utrecht, 45 minutes, €35.” Or: “I make a short video from your product photos for your HomeCheff listing.” Studio is the tool for that. The tool itself does not pay you. Someone pays for the job or for the offer you present with it. Gifts and meals for the neighbourhood belong on the marketplace, so a buyer can find them without becoming a maker first.',
   },
   sectionStoryTitle: { nl: 'Verhaal en herkomst', en: 'Story and origin' },
   sectionStoryBody: {

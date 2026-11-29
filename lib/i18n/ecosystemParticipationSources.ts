@@ -104,6 +104,22 @@ export const studioLandingPage: PageCopy = {
     nl: 'Beelden, motion/video, storyboards en promotiemateriaal voor producten, diensten en merken, gericht op presentatie en groei, zonder claims over “magische AI” die we niet hard maken.',
     en: 'Images, motion/video, storyboards and promotional material for products, services and brands, focused on presentation and growth, without unsupported “magic AI” claims.',
   },
+  practiceTitle: {
+    nl: 'Van een foto naar een video die een aanbod uitlegt',
+    en: 'From a photo to a video that explains an offer',
+  },
+  practiceBody: {
+    nl: 'Begin met foto’s van iets dat echt bestaat: een maaltijd, een plant, een zelfgemaakt product of een dienst. Maak in Studio een korte video die laat zien wat de koper krijgt, wat het kost en wanneer het kan. Zet die video bij het aanbod op de marketplace, of lever hem als opdracht aan iemand die zelf verkoopt. AI in Studio versnelt het maken. Het is geen betaald kanaal voor losse views, en HomeCheff betaalt je niet omdat een video online staat.',
+    en: 'Start with photos of something that really exists: a meal, a plant, a handmade product or a service. In Studio, make a short video that shows what the buyer gets, what it costs and when it is available. Put that video on the marketplace listing, or deliver it as a job for someone who sells. AI in Studio speeds up the making. It is not a paid channel for loose views, and HomeCheff does not pay you because a video is online.',
+  },
+  aiTitle: {
+    nl: 'AI-content is een middel, geen inkomen',
+    en: 'AI content is a means, not an income',
+  },
+  aiBody: {
+    nl: 'Mensen zoeken hoe ze met AI geld verdienen of hoe ze reels maken. Op HomeCheff leidt dat naar een concrete taak: content maken voor een aanbod dat iemand kan kopen of boeken. Geen betaalde views, geen enquêtes en geen chatwerk. Als je die content voor anderen maakt, spreek de opdracht en de prijs met die persoon af. Voorbeeld: €40 voor een video van 20 seconden op basis van hun foto’s. Dat is een voorbeeld, geen tarief van Studio.',
+    en: 'People search how to earn with AI or how to make reels. On HomeCheff that leads to a concrete task: make content for an offer someone can buy or book. No paid views, no surveys and no chat work. If you make that content for others, agree the job and the price with that person. Example: €40 for a 20-second video based on their photos. That is an example, not a Studio rate.',
+  },
   connectTitle: { nl: 'Hoe het past in HomeCheff', en: 'How it fits HomeCheff' },
   connectBody: {
     nl: 'Gemaakt iets? Verkoop of toon het op de Marketplace. Meer klanten nodig? Growth. Wil je anderen helpen groeien? Affiliate/partners waar ondersteund. Lus: CREATE → SELL → GROW → PROMOTE → EARN → REPEAT.',
@@ -142,6 +158,18 @@ export const growthLandingPage: PageCopy = {
   whatBody: {
     nl: 'Zoeken en filteren op regio, branche en signalen; kansen beoordelen en opvolgen in één workspace. Functionaliteit blijft beperkt tot wat live beschikbaar is, geen belofte van gegarandeerde klanten.',
     en: 'Search and filter by region, industry and signals; qualify and follow up opportunities in one workspace. Scope stays limited to what is live, no promise of guaranteed customers.',
+  },
+  customersTitle: {
+    nl: 'Klanten vinden voor een dienst of aanbod',
+    en: 'Find customers for a service or offer',
+  },
+  customersBody: {
+    nl: 'Zet eerst het aanbod op de marketplace, met prijs, plek en een foto. Daarna kun je in Growth zoeken naar mensen en bedrijven die daarbij passen. De praktische gids voor ZZP’ers staat op Growth zelf. Deze pagina herhaalt die gids niet. Growth levert geen gegarandeerde klanten.',
+    en: 'Put the offer on the marketplace first, with price, place and a photo. Then you can search in Growth for people and businesses that fit. The practical guide for freelancers lives on Growth itself. This page does not repeat that guide. Growth does not deliver guaranteed customers.',
+  },
+  customersLink: {
+    nl: 'Open de gids Klanten vinden als ZZP',
+    en: 'Open the guide Find customers as a freelancer',
   },
   connectTitle: { nl: 'Hoe het past in HomeCheff', en: 'How it fits HomeCheff' },
   connectBody: {

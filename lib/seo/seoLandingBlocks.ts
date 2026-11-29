@@ -41,6 +41,13 @@ export const SEO_LANDING_BLOCKS = {
     { type: "section", titleKey: "sectionDesignerTitle", bodyKey: "sectionDesignerText" },
     { type: "section", titleKey: "sectionDeliveryTitle", bodyKey: "sectionDeliveryText" },
     { type: "section", titleKey: "sectionCompareTitle", bodyKey: "sectionCompareText" },
+    {
+      type: "sectionWithLink",
+      titleKey: "sectionOwnVsAffiliateTitle",
+      bodyKey: "sectionOwnVsAffiliateText",
+      href: "/affiliate",
+      linkLabelKey: "linkAffiliateRoute",
+    },
     { type: "section", titleKey: "sectionHowCustomersTitle", bodyKey: "sectionHowCustomersText" },
     {
       type: "richParagraph",
@@ -78,6 +85,7 @@ export const SEO_LANDING_BLOCKS = {
   ],
 
   cookingEarningPage: [
+    { type: "section", titleKey: "secPriceTitle", bodyKey: "secPriceBody" },
     { type: "section", titleKey: "sec1Title", bodyKey: "sec1Body" },
     {
       type: "richParagraph",
@@ -123,6 +131,7 @@ export const SEO_LANDING_BLOCKS = {
   ],
 
   localProductsPage: [
+    { type: "section", titleKey: "secCuttingsTitle", bodyKey: "secCuttingsBody" },
     { type: "section", titleKey: "sec1Title", bodyKey: "sec1Body" },
     { type: "section", titleKey: "sec2Title", bodyKey: "sec2Body" },
     { type: "section", titleKey: "sec3Title", bodyKey: "sec3Body" },
@@ -188,6 +197,13 @@ export const SEO_LANDING_BLOCKS = {
   ],
 
   deliveryPartnerPage: [
+    {
+      type: "sectionWithLink",
+      titleKey: "companyTitle",
+      bodyKey: "companyBody",
+      href: "/delivery/company/signup",
+      linkLabelKey: "linkCompany",
+    },
     { type: "section", titleKey: "vehiclesTitle", bodyKey: "vehiclesBody" },
     { type: "section", titleKey: "scheduleTitle", bodyKey: "scheduleBody" },
     { type: "section", titleKey: "radiusTitle", bodyKey: "radiusBody" },
@@ -246,6 +262,7 @@ export const SEO_LANDING_BLOCKS = {
   ],
 
   dropshippingAlternativePage: [
+    { type: "section", titleKey: "secPlatformsTitle", bodyKey: "secPlatformsBody" },
     { type: "section", titleKey: "sec1Title", bodyKey: "sec1Body" },
     { type: "section", titleKey: "sec2Title", bodyKey: "sec2Body" },
     { type: "section", titleKey: "sec3Title", bodyKey: "sec3Body" },
@@ -374,6 +391,10 @@ export const SEO_LANDING_BLOCKS = {
   ],
 
   bijverdienenVanuitHuisPage: [
+    { type: "section", titleKey: "secRoutesTitle", bodyKey: "secRoutesBody" },
+    { type: "section", titleKey: "secHomeWorkTitle", bodyKey: "secHomeWorkBody" },
+    { type: "section", titleKey: "secSideTitle", bodyKey: "secSideBody" },
+    { type: "section", titleKey: "secSituationTitle", bodyKey: "secSituationBody" },
     { type: "section", titleKey: "sec1Title", bodyKey: "sec1Body" },
     { type: "section", titleKey: "sec2Title", bodyKey: "sec2Body" },
     { type: "section", titleKey: "sec3Title", bodyKey: "sec3Body" },
@@ -408,6 +429,14 @@ export const SEO_LANDING_BLOCKS = {
         { href: "/platform-voor-thuiskoks", labelKey: "linkPlatform" },
         { href: "/growth", labelKey: "linkGrowth" },
         { href: "/verdienen-zonder-dropshipping", labelKey: "linkVerdienenZonder" },
+        { href: "/affiliate", labelKey: "linkAffiliate" },
+        { href: "/studio", labelKey: "linkStudio" },
+        { href: "/bezorger-worden", labelKey: "linkBezorger" },
+        { href: "/lokaal-verdienen", labelKey: "linkLokaal" },
+        { href: "/persoonlijk-vakmanschap", labelKey: "linkVakmanschap" },
+        { href: "/werken-bij", labelKey: "linkWerken" },
+        { href: "/verkopen-vanuit-huis", labelKey: "linkVerkopenHuis" },
+        { href: "/verdiencheck", labelKey: "linkVerdienCheck" },
       ],
     },
     { type: "steps", titleKey: "stepsTitle", stepKeys: ["step1", "step2", "step3", "step4", "step5"] },

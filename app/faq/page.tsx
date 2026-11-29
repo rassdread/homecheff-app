@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp, HelpCircle, CreditCard, Shield, Truck, User, FileText, AlertTriangle, TrendingUp, MapPin } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useSsrLanguage } from '@/components/i18n/SsrLanguageProvider';
 import AppBackBar from '@/components/navigation/AppBackBar';
 import Link from 'next/link';
 
@@ -252,6 +253,24 @@ export default function FAQPage() {
     }));
   };
 
+  const pageLang = useSsrLanguage();
+  const earningsNote =
+    pageLang === 'nl'
+      ? {
+          title: 'Wat houd je over?',
+          body: 'HomeCheff rekent je belasting of toeslagen niet uit. De VerdienCheck helpt je een route kiezen. Voor de regels van overig werk kijk je bij de Belastingdienst. Heb je een uitkering, kijk dan bij het UWV voordat je start. Dit is geen fiscaal advies en geen inkomensbelofte.',
+          check: 'Open de VerdienCheck',
+          tax: 'Belastingdienst: overig werk',
+          uwv: 'UWV',
+        }
+      : {
+          title: 'What do you keep?',
+          body: 'HomeCheff does not calculate your tax or benefits. The Earning Check helps you choose a route. For the rules on other work, check the Dutch tax authority. If you receive benefits, check the UWV before you start. This is not tax advice and not an income promise.',
+          check: 'Open the Earning Check',
+          tax: 'Dutch tax authority: other work',
+          uwv: 'UWV',
+        };
+
   const getColorClasses = (color: string) => {
     const colorMap: { [key: string]: string } = {
       blue: 'bg-blue-50 border-blue-200 text-blue-800',
@@ -296,6 +315,28 @@ export default function FAQPage() {
             {t('faq.subtitle')}
           </p>
         </div>
+
+        <section className="mb-10 rounded-2xl border border-emerald-100 bg-white p-6 text-left shadow-sm">
+          <h2 className="text-2xl font-semibold text-gray-900">{earningsNote.title}</h2>
+          <p className="mt-3 leading-relaxed text-gray-700">{earningsNote.body}</p>
+          <p className="mt-4 flex flex-col gap-2 text-emerald-800 sm:flex-row sm:gap-4">
+            <Link href="/verdiencheck" className="font-medium underline-offset-2 hover:underline">
+              {earningsNote.check}
+            </Link>
+            <a
+              href="https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/inkomsten_uit_overig_werk"
+              className="font-medium underline-offset-2 hover:underline"
+            >
+              {earningsNote.tax}
+            </a>
+            <a
+              href="https://www.uwv.nl/nl/inkomsten-doorgeven/niet-verzekeringsplichtige-werkzaamheden"
+              className="font-medium underline-offset-2 hover:underline"
+            >
+              {earningsNote.uwv}
+            </a>
+          </p>
+        </section>
 
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Categories Sidebar */}

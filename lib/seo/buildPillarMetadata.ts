@@ -1,20 +1,7 @@
 import type { Metadata } from 'next';
-import { cookies, headers } from 'next/headers';
 import { MAIN_DOMAIN, seoHreflangLanguagesOnEu } from '@/lib/seo/metadata';
 import { getPillarByPath } from '@/lib/seo/pillar-pages';
 import { getPillarSeoMeta } from '@/lib/i18n/translations';
-
-async function resolveLang(): Promise<'nl' | 'en'> {
-  const headersList = await headers();
-  const languageHeader = headersList.get('X-HomeCheff-Language');
-  const cookieStore = await cookies();
-  const languageCookie = cookieStore.get('homecheff-language');
-  if (languageHeader === 'nl' || languageHeader === 'en') return languageHeader;
-  if (languageCookie?.value === 'nl' || languageCookie?.value === 'en') {
-    return languageCookie.value as 'nl' | 'en';
-  }
-  return 'nl';
-}
 
 export type PillarLandingMetadataOptions = {
   /** When set, this route does not follow the language cookie. */
@@ -52,7 +39,8 @@ export async function buildPillarLandingMetadata(
   if (!pillar) {
     return { title: 'HomeCheff', robots: { index: false } };
   }
-  const lang = options?.lang ?? (await resolveLang());
+  const lang =
+    options?.lang ?? (path.startsWith('/en/') ? 'en' : 'nl');
   const { title, description } = getPillarSeoMeta(pillar.namespace, lang);
   const { canonical, languages } = pillarRouteAlternates(path, options);
 

@@ -95,6 +95,7 @@ export const PILLAR_LANDING_BLOCKS: Record<PillarPageNamespace, SeoLandingBlock[
   earnLocallyPage: [
     { type: 'section', titleKey: 'sectionHonestTitle', bodyKey: 'sectionHonestBody' },
     { type: 'section', titleKey: 'sectionPathsTitle', bodyKey: 'sectionPathsBody' },
+    { type: 'section', titleKey: 'sectionServicesTitle', bodyKey: 'sectionServicesBody' },
     { type: 'section', titleKey: 'sectionFeesTitle', bodyKey: 'sectionFeesBody' },
     {
       type: 'linkRow',
@@ -102,6 +103,8 @@ export const PILLAR_LANDING_BLOCKS: Record<PillarPageNamespace, SeoLandingBlock[
         { href: '/sell', labelKey: 'ctaSell' },
         { href: '/bijverdienen-vanuit-huis', labelKey: 'linkBijverdienen' },
         { href: '/bezorger-worden', labelKey: 'linkDelivery' },
+        { href: '/affiliate', labelKey: 'linkAffiliateLocal' },
+        { href: 'https://growth.homecheff.eu/klanten-vinden-zzp', labelKey: 'linkGrowthGuide' },
         { href: '/faq', labelKey: 'linkFaq' },
       ],
     },
@@ -128,6 +131,7 @@ export const PILLAR_LANDING_BLOCKS: Record<PillarPageNamespace, SeoLandingBlock[
     { type: 'cta' },
   ],
   personalCraftPage: [
+    { type: 'section', titleKey: 'sectionOfferTitle', bodyKey: 'sectionOfferBody' },
     { type: 'section', titleKey: 'sectionCraftTitle', bodyKey: 'sectionCraftBody' },
     { type: 'section', titleKey: 'sectionFormsTitle', bodyKey: 'sectionFormsBody' },
     { type: 'section', titleKey: 'sectionStoryTitle', bodyKey: 'sectionStoryBody' },

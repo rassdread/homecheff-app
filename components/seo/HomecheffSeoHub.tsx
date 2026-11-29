@@ -52,6 +52,40 @@ export default function HomecheffSeoHub({ locale }: { locale: "nl" | "en" }) {
               : "HomeCheff is the digital home of personal craftsmanship. Pick a core topic, food is one category alongside garden, creations, services and neighbour help."}
           </p>
 
+          <section className="mt-10">
+            <h2 className="text-xl font-semibold text-gray-900">
+              {isNl ? "Kies op wat je wilt doen" : "Choose what you want to do"}
+            </h2>
+            <ul className="mt-4 space-y-2 text-emerald-800">
+              {(isNl
+                ? [
+                    ["/bijverdienen-vanuit-huis", "Bijverdienen vanuit huis"],
+                    ["/verkopen-vanuit-huis", "Verkopen vanuit huis"],
+                    ["/affiliate", "Promoten via affiliate"],
+                    ["/bezorger-worden", "Bezorgen"],
+                    ["/studio", "Content maken in Studio"],
+                    ["/growth", "Klanten vinden"],
+                    ["/?chip=sale#homecheff-feed", "Eten, cadeaus en lokaal aanbod zoeken"],
+                  ]
+                : [
+                    ["/bijverdienen-vanuit-huis", "Side income from home"],
+                    ["/verkopen-vanuit-huis", "Sell from home"],
+                    ["/affiliate", "Promote through affiliate"],
+                    ["/en/become-a-delivery-driver", "Deliver"],
+                    ["/studio", "Make content in Studio"],
+                    ["/growth", "Find customers"],
+                    ["/?chip=sale#homecheff-feed", "Find food, gifts and local offers"],
+                  ]
+              ).map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="hover:underline">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <div className="mt-10 space-y-12">
             <section>
               <h2 className="text-xl font-semibold text-gray-900">
