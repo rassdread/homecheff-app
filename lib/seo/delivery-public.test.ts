@@ -4,7 +4,7 @@ import test from 'node:test';
 import { resolveColdStartLanguage } from '@/lib/locale';
 import { COURIER_PUBLIC_PATHS, CUSTOMER_PUBLIC_PATHS, DELIVERY_PUBLIC_PATH_PAIRS, deliveryHrefForLanguage, deliveryLinkHrefsForLanguage } from '@/lib/seo/delivery-public';
 import { deliveryRequestMetadata } from '@/lib/seo/deliveryRequestMetadata';
-import { deliveryChoicePage, deliveryCompanyPage, furnitureDeliveryPage } from '@/lib/i18n/deliverySearchIntentSources';
+import { businessDeliveryPage, deliveryChoicePage, deliveryCompanyPage, furnitureDeliveryPage } from '@/lib/i18n/deliverySearchIntentSources';
 
 test('cookieless delivery pages follow the URL language', () => {
   assert.equal(resolveColdStartLanguage({ pathname: COURIER_PUBLIC_PATHS.nl, countryCode: 'US' }), 'nl');
@@ -61,6 +61,10 @@ test('public delivery pages are reachable pairs and private screens stay out of 
   assert.match(deliveryChoicePage.priceBody.nl, /geen voorbeeldbedrag/);
   assert.match(deliveryCompanyPage.intro.nl, /geen vacature|Geen vacature|niet in de zoekresultaten/);
   assert.match(furnitureDeliveryPage.carryBody.nl, /niet automatisch/);
+  assert.match(furnitureDeliveryPage.ctaSub.nl, /wanneer bezorging openstaat/);
+  assert.match(businessDeliveryPage.ctaSub.nl, /wanneer bezorging openstaat/);
+  assert.match(String(deliveryRequestMetadata('nl', false).description), /wanneer bezorging openstaat/);
+  assert.doesNotMatch(String(deliveryRequestMetadata('nl', false).description), /Kies Pakket of Transport/);
   assert.equal(readFileSync('lib/seo/seoLandingBlocks.ts', 'utf8').includes('JobPosting'), false);
   assert.match(readFileSync('app/bezorging/aanvragen/page.tsx', 'utf8'), /lockedLanguage="nl"/);
   assert.match(readFileSync('app/en/request-a-delivery/page.tsx', 'utf8'), /lockedLanguage="en"/);

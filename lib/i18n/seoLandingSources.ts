@@ -1220,12 +1220,12 @@ const localDeliveryPage: Record<string, Bi> = {
   },
   stepsTitle: { nl: "Zo vraag je een bezorging aan", en: "How you request a delivery" },
   step1: {
-    nl: "Open Bezorging aanvragen en vul ophaaladres en afleveradres in.",
-    en: "Open Request a delivery and enter the pickup address and the drop-off address.",
+    nl: "Open de aanvraagpagina. Adressen vul je in wanneer het formulier openstaat.",
+    en: "Open the request page. Enter addresses when the form is open.",
   },
   step2: {
-    nl: "Kies Pakket of Transport. Vul gewicht en maten in. Bij Transport kun je koeling, een vraag, een foto en een prijsvoorstel toevoegen.",
-    en: "Choose Parcel or Transport. Enter weight and measurements. For Transport you can add cooling, a question, a photo and a price proposal.",
+    nl: "Kies Pakket. Kies Transport alleen als die keuze op het formulier staat. Vul gewicht en maten in.",
+    en: "Choose Parcel. Choose Transport only when that choice is on the form. Enter weight and measurements.",
   },
   step3: {
     nl: "Kies een ophaalmoment, of laat het leeg voor zo snel mogelijk.",
@@ -1246,8 +1246,8 @@ const localDeliveryPage: Record<string, Bi> = {
   },
   cta: { nl: "Bezorging aanvragen", en: "Request a delivery" },
   ctaSub: {
-    nl: "Je komt op het formulier. Wil je zelf bezorgen, ga dan naar Bezorger worden.",
-    en: "This opens the form. If you want to deliver yourself, go to Become a delivery driver.",
+    nl: "Je opent de aanvraagpagina. Het formulier staat er wanneer bezorging openstaat. Wil je zelf bezorgen, ga dan naar Bezorger worden.",
+    en: "You open the request page. The form is there when delivery is open. If you want to deliver yourself, go to Become a delivery driver.",
   },
   linkCustomerNl: { nl: "Pakket laten bezorgen", en: "Pakket laten bezorgen" },
   linkCustomerEn: { nl: "Local parcel delivery", en: "Local parcel delivery" },

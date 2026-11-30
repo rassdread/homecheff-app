@@ -15,8 +15,8 @@ export function deliveryRequestMetadata(lang: 'nl' | 'en', privateView: boolean)
       : 'Request a delivery: pickup and drop-off';
   const description =
     lang === 'nl'
-      ? 'Vraag een losse bezorging aan tussen twee adressen. Kies Pakket of Transport, een gewenst ophaalmoment en een bezorger die bij de lading past. Het moment is geen gegarandeerde aankomst.'
-      : 'Request a separate delivery between two addresses. Choose Parcel or Transport, a preferred pickup time and a courier who fits the load. The time is not a guaranteed arrival.';
+      ? 'Vraag een losse bezorging aan tussen twee adressen wanneer bezorging openstaat. Pakket is de gewone keuze. Transport alleen als dat op het formulier staat. Een moment is geen gegarandeerde aankomst.'
+      : 'Request a separate delivery between two addresses when delivery is open. Parcel is the ordinary choice. Transport only when it is on the form. A time is not a guaranteed arrival.';
   return {
     title,
     description,
