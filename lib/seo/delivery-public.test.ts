@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { resolveColdStartLanguage } from '@/lib/locale';
-import { COURIER_PUBLIC_PATHS, CUSTOMER_PUBLIC_PATHS, DELIVERY_PUBLIC_PATH_PAIRS } from '@/lib/seo/delivery-public';
+import { COURIER_PUBLIC_PATHS, CUSTOMER_PUBLIC_PATHS, DELIVERY_PUBLIC_PATH_PAIRS, deliveryHrefForLanguage, deliveryLinkHrefsForLanguage } from '@/lib/seo/delivery-public';
 import { deliveryRequestMetadata } from '@/lib/seo/deliveryRequestMetadata';
 import { deliveryChoicePage, deliveryCompanyPage, furnitureDeliveryPage } from '@/lib/i18n/deliverySearchIntentSources';
 
@@ -64,4 +64,16 @@ test('public delivery pages are reachable pairs and private screens stay out of 
   assert.equal(readFileSync('lib/seo/seoLandingBlocks.ts', 'utf8').includes('JobPosting'), false);
   assert.match(readFileSync('app/bezorging/aanvragen/page.tsx', 'utf8'), /lockedLanguage="nl"/);
   assert.match(readFileSync('app/en/request-a-delivery/page.tsx', 'utf8'), /lockedLanguage="en"/);
+  assert.equal(deliveryHrefForLanguage('/bezorging/aanvragen', 'en'), '/en/request-a-delivery');
+  assert.equal(deliveryHrefForLanguage('/bezorging/aanvragen', 'nl'), '/bezorging/aanvragen');
+  assert.equal(deliveryHrefForLanguage('/delivery/signup', 'en'), '/delivery/signup');
+  assert.equal(deliveryHrefForLanguage('/delivery/company/signup', 'en'), '/delivery/company/signup');
+  assert.deepEqual(
+    deliveryLinkHrefsForLanguage(['/pakket-laten-bezorgen', '/en/local-parcel-delivery'], 'en'),
+    ['/pakket-laten-bezorgen', '/en/local-parcel-delivery'],
+  );
+  assert.deepEqual(
+    deliveryLinkHrefsForLanguage(['/bezorging/aanvragen'], 'en'),
+    ['/en/request-a-delivery'],
+  );
 });

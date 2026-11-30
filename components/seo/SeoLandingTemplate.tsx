@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { lookupProgrammaticString } from '@/lib/i18n/translations';
 import { commercialCtaForNamespace } from '@/lib/seo/commercial-cta';
+import { deliveryHrefForLanguage, deliveryLinkHrefsForLanguage } from '@/lib/seo/delivery-public';
 
 export type SeoLandingLink = { href: string; labelKey: string };
 
@@ -227,7 +228,7 @@ export default function SeoLandingTemplate({
                 <p className="mt-4 text-gray-700 leading-relaxed">{tk(b.bodyKey)}</p>
                 <p className="mt-4">
                   <Link
-                    href={b.href}
+                    href={deliveryHrefForLanguage(b.href, pageLang)}
                     className="font-medium text-emerald-700 underline-offset-2 hover:underline"
                   >
                     {tk(b.linkLabelKey)}
@@ -253,7 +254,7 @@ export default function SeoLandingTemplate({
                   return (
                     <Link
                       key={j}
-                      href={seg.href}
+                      href={deliveryHrefForLanguage(seg.href, pageLang)}
                       className="font-medium text-emerald-800 underline-offset-2 hover:underline"
                     >
                       {tk(seg.labelKey)}
@@ -271,15 +272,18 @@ export default function SeoLandingTemplate({
               );
             return (
               <div key={i} className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-                {b.links.map((l) => (
+                {deliveryLinkHrefsForLanguage(b.links.map((l) => l.href), pageLang).map((href, index) => {
+                  const l = b.links[index];
+                  return (
                   <Link
-                    key={l.href}
-                    href={l.href}
+                    key={`${l.href}-${l.labelKey}`}
+                    href={href}
                     className="font-medium text-emerald-700 underline-offset-2 hover:underline"
                   >
                     {lk(l.labelKey)}
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             );
           }

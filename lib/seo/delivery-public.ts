@@ -45,6 +45,30 @@ export const DELIVERY_PUBLIC_PATH_PAIRS = [
   DELIVERY_REQUEST_PUBLIC_PATHS,
 ] as const;
 
+const ENGLISH_DELIVERY_HREF = Object.fromEntries(
+  DELIVERY_PUBLIC_PATH_PAIRS.map((paths) => [paths.nl, paths.en]),
+);
+
+/** English pages keep their own delivery URLs. Signup paths stay on the existing private routes. */
+export function deliveryHrefForLanguage(href: string, language: 'nl' | 'en'): string {
+  if (language !== 'en') return href;
+  return ENGLISH_DELIVERY_HREF[href] ?? href;
+}
+
+/** A link row that already offers both languages keeps the Dutch URL as the other language. */
+export function deliveryLinkHrefsForLanguage(
+  hrefs: readonly string[],
+  language: 'nl' | 'en',
+): string[] {
+  if (language !== 'en') return [...hrefs];
+  const present = new Set(hrefs);
+  return hrefs.map((href) => {
+    const english = ENGLISH_DELIVERY_HREF[href];
+    if (english && present.has(english)) return href;
+    return english ?? href;
+  });
+}
+
 /** Cookieless crawlers get the language of the URL, not a guessed country. */
 export const PUBLIC_DELIVERY_PATH_LANGUAGE: Record<string, 'nl' | 'en'> = Object.fromEntries(
   DELIVERY_PUBLIC_PATH_PAIRS.flatMap((paths) => [
