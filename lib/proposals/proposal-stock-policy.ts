@@ -1,9 +1,9 @@
 /**
  * Proposal negotiation vs direct-purchase stock policy.
  *
- * FIXED cart purchase stays strict elsewhere.
- * ON_REQUEST / services / digital work: stock=0 must not block negotiation
- * or negotiated HomeCheff checkout. Direct FIXED inventory stays enforced.
+ * A negotiated price does not skip the stock limit of a counted physical product.
+ * Services, digital-only delivery and listings without a category stay negotiable
+ * when Product.stock is not a unit limit. Direct inventory stays enforced.
  */
 
 import { listingUsesPhysicalInventory, type ListingInventoryInput } from '@/lib/products/listing-inventory';
@@ -28,9 +28,9 @@ export function proposalNegotiationIgnoresStockAvailability(
 }
 
 /**
- * Physical FIXED (and other non-exempt) listings must enforce stock at checkout.
- * Negotiated ON_REQUEST / service / digital entitlements do not use Product stock
- * as a payment gate — and must not decrement stock on capture.
+ * Counted physical listings enforce stock at checkout, including on-request prices.
+ * Service and digital-only entitlements do not use Product stock as a payment
+ * gate and must not decrement stock on capture.
  */
 export function requiresInventoryForCheckout(
   input: ProposalStockPolicyInput,
@@ -52,7 +52,14 @@ export function validateProposalQuantityAgainstStock(
     policy?.ignoreStockAvailability === true ||
     (policy != null && proposalNegotiationIgnoresStockAvailability(policy));
 
-  if (ignore || availableStock == null) return { ok: true };
+  if (ignore) return { ok: true };
+
+  if (availableStock == null) {
+    if (policy != null && listingUsesPhysicalInventory(policy)) {
+      return { ok: false, errorKey: 'proposal.productBinding.stockNotSet' };
+    }
+    return { ok: true };
+  }
 
   if (availableStock <= 0) {
     return {

@@ -89,4 +89,6 @@ export const MARKETPLACE_ERROR_KEYS = {
   specializationsRequired: 'marketplace.errors.specializationsRequired',
   barterAcceptedRequired: 'marketplace.errors.barterAcceptedRequired',
   invalidStock: 'marketplace.errors.invalidStock',
+  stockRequired: 'marketplace.errors.stockRequired',
+  stockNotSaved: 'marketplace.errors.stockNotSaved',
 } as const;

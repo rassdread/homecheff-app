@@ -110,11 +110,13 @@ export function defaultFulfillmentForCategory(
 ): FulfillmentOptions {
   switch (cat) {
     case 'DESIGN':
+      // Design entry is physical craft (clothing, jewelry, art). Digital-only
+      // hid the stock field and left new listings without a stock choice.
       return {
-        pickup: false,
+        pickup: true,
         delivery: false,
         shipping: false,
-        digital: true,
+        digital: false,
         onSiteClient: false,
         onSiteProvider: false,
       };

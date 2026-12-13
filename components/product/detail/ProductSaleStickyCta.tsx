@@ -42,6 +42,7 @@ type Props = {
   sellerName: string;
   quantity: number;
   availableStock: number | null;
+  stockUnset?: boolean;
   isOwner: boolean;
   checkoutAvailable: boolean;
   publicContactChannels: PublicContactChannel[];
@@ -54,6 +55,7 @@ export default function ProductSaleStickyCta({
   sellerName,
   quantity,
   availableStock,
+  stockUnset = false,
   isOwner,
   checkoutAvailable,
   publicContactChannels,
@@ -75,7 +77,7 @@ export default function ProductSaleStickyCta({
     toMarketplaceCtaContext(product, {
       stripeConnectReady: checkoutAvailable,
       hasContactChannels: publicContactChannels.length > 0,
-      inStock: !isOutOfStock,
+      inStock: !stockUnset && !isOutOfStock,
       isOwner,
     }),
   );
@@ -162,9 +164,11 @@ export default function ProductSaleStickyCta({
     );
   }
 
-  let actionLabel = t('marketplace.cta.payDirectly');
+  let actionLabel = stockUnset
+    ? t('productDetail.stockUnset')
+    : t('marketplace.cta.payDirectly');
   let onAction: () => void = handleAdd;
-  let disabled = isAdding || isOutOfStock;
+  let disabled = isAdding || isOutOfStock || stockUnset;
   let showCartIcon = true;
   let showCheck = false;
 
@@ -173,7 +177,7 @@ export default function ProductSaleStickyCta({
     onAction = () => scrollToCta();
     disabled = false;
     showCartIcon = false;
-  } else if (checkoutMode && cta.showCheckout && !isOutOfStock) {
+  } else if (checkoutMode && cta.showCheckout && !isOutOfStock && !stockUnset) {
     actionLabel = t('cart.goToCheckout');
     onAction = () => {
       trackExchangeFunnelEvent(EXCHANGE_FUNNEL_EVENTS.stickyCheckoutClick, {

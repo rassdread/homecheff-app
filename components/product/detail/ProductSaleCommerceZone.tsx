@@ -93,6 +93,7 @@ type Props = {
   companyName?: string | null;
   quantity: number;
   availableStock: number | null;
+  stockUnset?: boolean;
   isOwner: boolean;
   checkoutAvailable: boolean;
   paymentStatus?: PublicPaymentStatus | null;
@@ -119,6 +120,7 @@ export default function ProductSaleCommerceZone({
   companyName = null,
   quantity,
   availableStock,
+  stockUnset = false,
   isOwner,
   checkoutAvailable,
   paymentStatus,
@@ -141,7 +143,7 @@ export default function ProductSaleCommerceZone({
     toMarketplaceCtaContext(product, {
       stripeConnectReady: checkoutAvailable,
       hasContactChannels: publicContactChannels.length > 0,
-      inStock: availableStock === null || availableStock > 0,
+      inStock: !stockUnset && (availableStock === null || availableStock > 0),
       isOwner,
     }),
   );
@@ -155,6 +157,13 @@ export default function ProductSaleCommerceZone({
 
   const stockBadge = (() => {
     if (isRequest) return null;
+    if (stockUnset) {
+      return (
+        <span className="inline-flex rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-semibold text-gray-700">
+          {t('productDetail.stockUnset')}
+        </span>
+      );
+    }
     if (availableStock === null) return null;
     if (availableStock === 0) {
       return (
@@ -304,6 +313,7 @@ export default function ProductSaleCommerceZone({
           sellerName={sellerName}
           quantity={quantity}
           availableStock={availableStock}
+          stockUnset={stockUnset}
           isOwner={isOwner}
           checkoutAvailable={checkoutAvailable}
           paymentStatus={paymentStatus}

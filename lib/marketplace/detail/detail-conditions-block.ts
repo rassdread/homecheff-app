@@ -28,6 +28,7 @@ export function buildDetailConditionsBlock(input: {
   deliveryRadiusKm?: number | null;
   pickupAddress?: string | null;
   availableStock?: number | null;
+  stockUnset?: boolean;
   placeLabel?: string | null;
 }): DetailConditionLine[] {
   const lines: DetailConditionLine[] = [];
@@ -61,7 +62,9 @@ export function buildDetailConditionsBlock(input: {
     });
   }
 
-  if (input.availableStock != null) {
+  if (input.stockUnset) {
+    lines.push({ kind: 'stock', labelKey: `${KEY}.stockUnset` });
+  } else if (input.availableStock != null) {
     if (input.availableStock <= 0) {
       lines.push({ kind: 'stock', labelKey: `${KEY}.outOfStock` });
     } else if (input.availableStock <= 5) {

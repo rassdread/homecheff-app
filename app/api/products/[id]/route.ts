@@ -59,7 +59,7 @@ import { INTERNATIONAL_SHIPPING_COMMERCIALLY_ENABLED } from '@/lib/shipping/carr
 import { isCarrierShippingSelected } from '@/lib/shipping/package-presets';
 import { parseFulfillmentOptions } from '@/lib/marketplace/listing-taxonomy';
 import { normalizeDeliveryModeInput } from '@/lib/productDeliveryMode';
-import { parseStockPatchInput, stockErrorMessage, listingUsesPhysicalInventory, availableToBuy } from '@/lib/products/listing-inventory';
+import { parseStockPatchInput, stockErrorMessage, buyerStockView, isSpecifiedStock } from '@/lib/products/listing-inventory';
 import { sellerStockLabel } from '@/lib/products/checkout-reservation-policy';
 
 export const dynamic = 'force-dynamic';
@@ -383,7 +383,7 @@ export async function GET(
       }
     }
 
-    const usesInventory = listingUsesPhysicalInventory({
+    const inventoryInput = {
       priceModel: (product as { priceModel?: string | null }).priceModel,
       marketplaceCategory: (product as { marketplaceCategory?: string | null }).marketplaceCategory,
       productCategory: (product as { category?: string | null }).category,
@@ -392,9 +392,14 @@ export async function GET(
       fulfillmentOptions: product.fulfillmentOptions
         ? parseFulfillmentOptions(product.fulfillmentOptions)
         : null,
+    };
+    const stockViewPreview = buyerStockView({
+      ...inventoryInput,
+      stock: (product as { stock?: number | null }).stock,
     });
-    const reservedStock = usesInventory
-      ? (
+    const reservedStock = stockViewPreview.kind === 'not_applicable'
+      ? 0
+      : (
           await prisma.stockReservation.aggregate({
             where: {
               productId: product.id,
@@ -403,8 +408,12 @@ export async function GET(
             },
             _sum: { quantity: true },
           })
-        )._sum.quantity ?? 0
-      : 0;
+        )._sum.quantity ?? 0;
+    const stockView = buyerStockView({
+      ...inventoryInput,
+      stock: (product as { stock?: number | null }).stock,
+      reservedQuantity: reservedStock,
+    });
 
     const sellerDob = (product as { seller?: { User?: { dateOfBirth?: Date | null } } }).seller?.User
       ?.dateOfBirth;
@@ -414,12 +423,12 @@ export async function GET(
         seller: redactMinorSellerRecord((product as { seller?: Record<string, unknown> }).seller, sellerDob),
         Video: sortedVideo,
         reservedStock,
-        stockAvailability: usesInventory
-          ? sellerStockLabel(product.stock ?? 0, reservedStock)
-          : null,
-        remainingQuantity: usesInventory
-          ? availableToBuy(product.stock ?? 0, reservedStock)
-          : null,
+        stockUnset: stockView.kind === 'unset',
+        stockAvailability:
+          stockView.kind === 'quantity' && isSpecifiedStock(product.stock)
+            ? sellerStockLabel(product.stock, reservedStock)
+            : null,
+        remainingQuantity: stockView.kind === 'quantity' ? stockView.available : null,
       },
       { dateOfBirth: sellerDob },
     ) as unknown as typeof product & { seller?: { User?: Record<string, unknown> } | null };

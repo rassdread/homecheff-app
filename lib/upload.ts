@@ -179,6 +179,21 @@ export async function persistProfilePhotoUrl(url: string | null): Promise<Upload
   }
 }
 
+/**
+ * A product photo may be saved only after the upload route confirms it.
+ * Browser object URLs (blob:) and empty results are previews, not files.
+ * https URLs and the dev data:image fallback from /api/upload both count.
+ */
+export function isPersistedProductImageUrl(url: string | null | undefined): boolean {
+  const value = typeof url === 'string' ? url.trim() : '';
+  if (!value || value.startsWith('blob:')) return false;
+  return (
+    value.startsWith('https://') ||
+    value.startsWith('http://') ||
+    value.startsWith('data:image/')
+  );
+}
+
 export async function uploadProductImages(file: File): Promise<UploadResult> {
   return uploadFile(file, '/api/upload');
 }

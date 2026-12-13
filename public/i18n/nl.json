@@ -3849,6 +3849,7 @@
     "madeByHeading": "Gemaakt door"
   },
   "productDetail": {
+    "stockUnset": "Voorraad nog niet ingesteld",
     "pickupOnly": "Alleen ophalen",
     "deliveryAvailable": "Bezorging mogelijk",
     "deliveryUpToKm": "Bezorging tot {km} km",
@@ -10176,7 +10177,9 @@
       "profileAddressLoading": "Laad profieladres… Stel je adres in via je profiel als dit leeg is.",
       "locationOptionalDigital": "Locatie is optioneel bij digitale levering.",
       "stock": "Voorraad",
+      "stockHint": "Aantal dat kopers nu kunnen bestellen. 0 = uitverkocht.",
       "maxStock": "Max. voorraad",
+      "maxStockHint": "Optioneel plafond. Laat leeg als je geen maximum wilt.",
       "seatsAvailable": "Aantal plaatsen",
       "publishLive": "Direct zichtbaar op het dorpsplein",
       "cancel": "Annuleren",
@@ -10199,7 +10202,9 @@
       "priceMissingOrInvalid": "Prijs ontbreekt of is ongeldig.",
       "specializationsRequired": "Selecteer minimaal één specialisatie.",
       "barterAcceptedRequired": "Kies minimaal één geaccepteerde waarde voor alleen ruil.",
-      "invalidStock": "Voorraad moet een heel getal van 0 of hoger zijn. 0 = uitverkocht."
+      "invalidStock": "Voorraad moet een heel getal van 0 of hoger zijn. 0 = uitverkocht.",
+      "stockRequired": "Vul de voorraad in. 0 betekent uitverkocht.",
+      "stockNotSaved": "De voorraad is niet opgeslagen. Controleer de waarde en probeer het opnieuw."
     },
     "barterOpenness": {
       "hint": "Kies of je alleen verkoopt, ook open staat voor ruil, of alleen ruil accepteert. Ruilen is nooit verplicht en niet gegarandeerd. Je spreekt het samen af."
@@ -10863,7 +10868,8 @@
       "paymentPathRequired": "Kies eerst een betaalmethode.",
       "fulfillmentNotOffered": "Deze fulfillment-optie wordt niet aangeboden.",
       "stockUnavailableOnAccept": "Voorraad niet meer beschikbaar bij accepteren.",
-      "stockNegotiable": "Beschikbaarheid wordt bij afspraak bevestigd. Je kunt wel een voorstel sturen."
+      "stockNegotiable": "Beschikbaarheid wordt bij afspraak bevestigd. Je kunt wel een voorstel sturen.",
+      "stockNotSet": "Voorraad is nog niet ingesteld. Je kunt nu geen aantal afspreken."
     },
     "nextAction": {
       "none": "Afspraak vastgelegd.",

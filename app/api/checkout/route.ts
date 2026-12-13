@@ -514,8 +514,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (stockCheckResult.insufficientStock && stockCheckResult.insufficientStock.length > 0) {
+      const stockNotSet = stockCheckResult.insufficientStock.some(
+        (item) => item.reason === 'unset',
+      );
       return NextResponse.json({
-        error: 'Onvoldoende voorraad om deze bestelling te plaatsen.',
+        error: stockNotSet
+          ? 'Voorraad is nog niet ingesteld voor dit product.'
+          : 'Onvoldoende voorraad om deze bestelling te plaatsen.',
         insufficientStock: stockCheckResult.insufficientStock,
       }, { status: 409 });
     }

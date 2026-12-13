@@ -13,7 +13,7 @@ import {
   paymentDeadlineAfterAccept,
 } from '@/lib/products/checkout-reservation-policy';
 import { expireCheckoutSessionsWithConfiguredStripe } from '@/lib/payments/checkout-session-expiration';
-import { listingUsesPhysicalInventory, availableToBuy, stockHoldSessionId } from '@/lib/products/listing-inventory';
+import { buyerStockView, listingUsesPhysicalInventory, stockHoldSessionId } from '@/lib/products/listing-inventory';
 import {
   lockAndReserveCheckoutStock,
   pendingReservedQuantity,
@@ -83,9 +83,23 @@ export async function reserveOrReuseCourierHold(
     }
 
     const reservedQty = await pendingReservedQuantity(tx as never, input.productId);
-    const available = availableToBuy(product.stock, reservedQty);
-    if (input.quantity > available) {
-      return { kind: 'unavailable' as const, available };
+    const stockView = buyerStockView({
+      priceModel: product.priceModel,
+      marketplaceCategory: product.marketplaceCategory,
+      productCategory: product.category,
+      fulfillmentOptions: product.fulfillmentOptions
+        ? parseFulfillmentOptions(product.fulfillmentOptions)
+        : null,
+      specializations: product.specializations,
+      listingIntent: product.listingIntent,
+      stock: product.stock,
+      reservedQuantity: reservedQty,
+    });
+    if (stockView.kind !== 'quantity' || input.quantity > stockView.available) {
+      return {
+        kind: 'unavailable' as const,
+        available: stockView.kind === 'quantity' ? stockView.available : 0,
+      };
     }
 
     const holdUntil = immediateHardHoldUntil(now);

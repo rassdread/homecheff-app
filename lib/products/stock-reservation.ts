@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { listingUsesPhysicalInventory, availableToBuy, stockHoldSessionId, STOCK_RESERVATION_TTL_MS } from '@/lib/products/listing-inventory';
+import { buyerStockView, stockHoldSessionId, STOCK_RESERVATION_TTL_MS } from '@/lib/products/listing-inventory';
 import { parseFulfillmentOptions } from '@/lib/marketplace/listing-taxonomy';
 import {
   CheckoutStockConflictError,
@@ -75,6 +75,8 @@ export type InsufficientStockItem = {
   requested: number;
   available: number;
   title: string;
+  /** unset = no stock number was stored. short = fewer units than requested, including 0. */
+  reason?: 'unset' | 'short';
 };
 
 export async function pendingReservedQuantity(
@@ -141,27 +143,37 @@ export async function lockAndReserveCheckoutStock(
         ? parseFulfillmentOptions(product.fulfillmentOptions)
         : null;
 
-      if (
-        !listingUsesPhysicalInventory({
-          priceModel: product.priceModel,
-          marketplaceCategory: product.marketplaceCategory,
-          productCategory: product.category,
-          fulfillmentOptions,
-          specializations: product.specializations,
-          listingIntent: product.listingIntent,
-        })
-      ) {
+      const reservedQty = await pendingReservedQuantity(tx, item.productId);
+      const stockView = buyerStockView({
+        priceModel: product.priceModel,
+        marketplaceCategory: product.marketplaceCategory,
+        productCategory: product.category,
+        fulfillmentOptions,
+        specializations: product.specializations,
+        listingIntent: product.listingIntent,
+        stock: product.stock,
+        reservedQuantity: reservedQty,
+      });
+      if (stockView.kind === 'not_applicable') {
         continue;
       }
-
-      const reservedQty = await pendingReservedQuantity(tx, item.productId);
-      const actuallyAvailable = availableToBuy(product.stock, reservedQty);
-      if (item.quantity > actuallyAvailable) {
+      if (stockView.kind === 'unset') {
         insufficientStock.push({
           productId: item.productId,
           requested: item.quantity,
-          available: actuallyAvailable,
+          available: 0,
           title: product.title || 'Product',
+          reason: 'unset',
+        });
+        continue;
+      }
+      if (item.quantity > stockView.available) {
+        insufficientStock.push({
+          productId: item.productId,
+          requested: item.quantity,
+          available: stockView.available,
+          title: product.title || 'Product',
+          reason: 'short',
         });
         continue;
       }

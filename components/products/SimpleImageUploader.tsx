@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { Upload, X, Camera, AlertTriangle } from 'lucide-react';
-import { uploadProductImages } from '@/lib/upload';
+import { isPersistedProductImageUrl, uploadProductImages } from '@/lib/upload';
 import { useTranslation } from '@/hooks/useTranslation';
 
 type Uploaded = { 
@@ -9,6 +9,16 @@ type Uploaded = {
   uploading?: boolean;
   error?: string;
 };
+
+type LocalPhoto = Uploaded & { localId: string };
+
+function parentPhotos(items: LocalPhoto[]): Uploaded[] {
+  return items.flatMap((item) => {
+    if (item.uploading) return [{ url: '', uploading: true }];
+    if (isPersistedProductImageUrl(item.url)) return [{ url: item.url }];
+    return [];
+  });
+}
 
 type Props = {
   max?: number;
@@ -20,30 +30,45 @@ type Props = {
 
 export default function SimpleImageUploader({ max = 10, value = [], onChange, category = 'CHEFF', productTitle }: Props) {
   const { t } = useTranslation();
-  const [items, setItems] = React.useState<Uploaded[]>(value);
+  const [items, setItems] = React.useState<LocalPhoto[]>(() =>
+    value.map((item, index) => ({ ...item, localId: `saved-${index}` })),
+  );
+  const itemsRef = React.useRef(items);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const isInternalChange = React.useRef(false);
 
-  // Sync with parent value prop
+  const publish = (next: LocalPhoto[]) => {
+    itemsRef.current = next;
+    setItems(next);
+    onChange?.(parentPhotos(next));
+  };
+
+  // Adopt an external value (edit hydration, draft restore). Ignore the echo of
+  // what we just published, including a late "still uploading" echo.
   React.useEffect(() => {
-    if (!isInternalChange.current) {
-      setItems(value);
-    }
-    isInternalChange.current = false;
+    const published = parentPhotos(itemsRef.current);
+    const same =
+      value.length === published.length &&
+      value.every((item, index) => {
+        const current = published[index];
+        return (
+          item.url === current.url &&
+          Boolean(item.uploading) === Boolean(current.uploading)
+        );
+      });
+    if (same) return;
+    const adopted = value.map((item, index) => ({
+      ...item,
+      localId: `saved-${item.url}-${index}`,
+    }));
+    itemsRef.current = adopted;
+    setItems(adopted);
   }, [value]);
-
-  // Notify parent of changes, but avoid infinite loops
-  React.useEffect(() => {
-    if (onChange && isInternalChange.current) {
-      onChange(items);
-    }
-  }, [items, onChange]);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files) return;
     
     for (let i = 0; i < files.length; i++) {
-      if (items.length >= max) break;
+      if (itemsRef.current.length >= max) break;
       const file = files[i];
       
       // Client-side validation
@@ -57,60 +82,40 @@ export default function SimpleImageUploader({ max = 10, value = [], onChange, ca
         continue;
       }
 
-      // Create temporary item with uploading state
-      const tempItem: Uploaded = {
-        url: '',
-        uploading: true
-      };
-
-      isInternalChange.current = true;
-      setItems(prev => [...prev, tempItem]);
+      const localId = `upload-${Date.now()}-${i}`;
+      publish([
+        ...itemsRef.current,
+        { localId, url: '', uploading: true },
+      ]);
       
       try {
-        // Upload file directly
         const uploadResult = await uploadProductImages(file);
-        
-        if (uploadResult.success) {
-          const newItem: Uploaded = {
-            url: uploadResult.url
-          };
-          
-          isInternalChange.current = true;
-          setItems(prev => {
-            const updated = [...prev];
-            const lastIndex = updated.length - 1;
-            if (lastIndex >= 0 && updated[lastIndex].uploading) {
-              updated[lastIndex] = newItem;
-            }
-            return updated;
-          });
+        const confirmed =
+          uploadResult.success && isPersistedProductImageUrl(uploadResult.url);
+        if (confirmed) {
+          publish(
+            itemsRef.current.map((item) =>
+              item.localId === localId
+                ? { localId, url: uploadResult.url }
+                : item,
+            ),
+          );
         } else {
-          // Remove failed upload
-          isInternalChange.current = true;
-          setItems(prev => {
-            const updated = [...prev];
-            return updated.filter((item, index) => !(index === updated.length - 1 && item.uploading));
-          });
+          publish(itemsRef.current.filter((item) => item.localId !== localId));
           alert(t('upload.uploadFailedForFile', { fileName: file.name, error: uploadResult.error || '' }));
         }
       } catch (error) {
         console.error('Upload error:', error);
-        // Remove failed upload
-        isInternalChange.current = true;
-        setItems(prev => {
-          const updated = [...prev];
-          return updated.filter((item, index) => !(index === updated.length - 1 && item.uploading));
-        });
+        publish(itemsRef.current.filter((item) => item.localId !== localId));
         alert(t('upload.uploadFailedForFileUnknown', { fileName: file.name }));
       }
     }
   };
 
   const removeAt = (idx: number) => {
-    isInternalChange.current = true;
-    const next = [...items];
-    next.splice(idx, 1);
-    setItems(next);
+    const target = itemsRef.current[idx];
+    if (!target || target.uploading) return;
+    publish(itemsRef.current.filter((item) => item.localId !== target.localId));
   };
 
   const openFileDialog = () => {

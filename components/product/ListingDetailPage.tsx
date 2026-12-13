@@ -67,7 +67,7 @@ import {
 } from '@/lib/instant-experience/listing-detail-return-cache';
 import type { ListingDetailPayload } from '@/lib/marketplace/detail/load-listing-detail';
 import { mapListingDetailPayload } from '@/lib/marketplace/detail/map-listing-detail-payload';
-import { availableToBuy, listingUsesPhysicalInventory } from '@/lib/products/listing-inventory';
+import { buyerStockView } from '@/lib/products/listing-inventory';
 import { patchMakerFansCount, seedMakerFollowSnapshot } from '@/lib/follow/follow-state-store';
 import { seedFavoriteSnapshot } from '@/lib/favorite/favorite-state-store';
 import {
@@ -149,21 +149,24 @@ type ProductStats = {
   reviewCount: number;
 };
 
-function getAvailableStock(product: Product | null) {
-  if (!product) return null;
-  if (
-    !listingUsesPhysicalInventory({
-      priceModel: product.priceModel,
-      marketplaceCategory: product.marketplaceCategory,
-      productCategory: product.category,
-      specializations: product.specializations,
-      listingIntent: product.listingIntent,
-      fulfillmentOptions: product.fulfillmentOptions,
-    })
-  ) {
-    return null;
-  }
-  return availableToBuy(product.stock, product.reservedStock ?? 0);
+function getStockPresentation(product: Product | null): {
+  availableStock: number | null;
+  stockUnset: boolean;
+} {
+  if (!product) return { availableStock: null, stockUnset: false };
+  const view = buyerStockView({
+    priceModel: product.priceModel,
+    marketplaceCategory: product.marketplaceCategory,
+    productCategory: product.category,
+    specializations: product.specializations,
+    listingIntent: product.listingIntent,
+    fulfillmentOptions: product.fulfillmentOptions,
+    stock: product.stock,
+    reservedQuantity: product.reservedStock ?? 0,
+  });
+  if (view.kind === 'unset') return { availableStock: null, stockUnset: true };
+  if (view.kind === 'not_applicable') return { availableStock: null, stockUnset: false };
+  return { availableStock: view.available, stockUnset: false };
 }
 
 const getCategoryTheme = (category: string | undefined, t: (key: string) => string) => {
@@ -1034,7 +1037,7 @@ export default function ListingDetailPage({
     });
   });
 
-  const availableStock = getAvailableStock(product);
+  const { availableStock, stockUnset } = getStockPresentation(product);
   const carouselImageUrl =
     carouselMedia.find((m) => m.type === 'image')?.fileUrl ?? product.image ?? null;
   const { listingKind } = deriveListingKind({
@@ -1224,6 +1227,7 @@ export default function ListingDetailPage({
                       companyName={companyName}
                       quantity={quantity}
                       availableStock={availableStock}
+                      stockUnset={stockUnset}
                       isOwner={isOwner}
                       checkoutAvailable={
                         checkoutAvailable &&
@@ -1269,6 +1273,7 @@ export default function ListingDetailPage({
                 companyName={companyName}
                 sellerBadgeCount={sellerBadges.length}
                 availableStock={availableStock}
+                stockUnset={stockUnset}
                 dishInfo={dishInfo}
                 linkedInspiration={linkedInspiration}
                 variant="main"
@@ -1347,6 +1352,7 @@ export default function ListingDetailPage({
         sellerName={getSellerDisplayName(product, language)}
         quantity={quantity}
         availableStock={availableStock}
+        stockUnset={stockUnset}
         isOwner={isOwner}
         checkoutAvailable={checkoutAvailable}
         publicContactChannels={publicContactChannels}

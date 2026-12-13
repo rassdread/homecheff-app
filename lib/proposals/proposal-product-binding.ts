@@ -27,7 +27,7 @@ import {
   validateProposalQuantityAgainstStock,
   type ProposalStockPolicyInput,
 } from './proposal-stock-policy';
-import { availableToBuy } from '@/lib/products/listing-inventory';
+import { buyerStockView } from '@/lib/products/listing-inventory';
 
 export {
   proposalNegotiationIgnoresStockAvailability,
@@ -105,6 +105,9 @@ export async function loadProductProposalContext(
       priceCents: true,
       priceModel: true,
       marketplaceCategory: true,
+      category: true,
+      specializations: true,
+      listingIntent: true,
       stock: true,
       maxStock: true,
       acceptHomeCheffPayment: true,
@@ -142,7 +145,20 @@ export async function loadProductProposalContext(
     _sum: { quantity: true },
   });
   const reservedQty = reserved._sum.quantity ?? 0;
-  const availableStock = availableToBuy(product.stock, reservedQty);
+  const fulfillmentOptions = product.fulfillmentOptions
+    ? parseFulfillmentOptions(product.fulfillmentOptions)
+    : legacyDeliveryToFulfillment(product.delivery);
+  const stockView = buyerStockView({
+    priceModel: product.priceModel,
+    marketplaceCategory: product.marketplaceCategory,
+    productCategory: product.category,
+    specializations: product.specializations,
+    listingIntent: product.listingIntent,
+    fulfillmentOptions,
+    stock: product.stock,
+    reservedQuantity: reservedQty,
+  });
+  const availableStock = stockView.kind === 'quantity' ? stockView.available : null;
 
   const sellerUser = product.seller.User;
   const acceptsHomeCheff =
@@ -158,10 +174,6 @@ export async function loadProductProposalContext(
     acceptHomeCheffPayment: acceptsHomeCheff,
     sellerStripeReady: stripeReady,
   });
-
-  const fulfillmentOptions = product.fulfillmentOptions
-    ? parseFulfillmentOptions(product.fulfillmentOptions)
-    : legacyDeliveryToFulfillment(product.delivery);
 
   return {
     id: product.id,

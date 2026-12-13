@@ -27,7 +27,12 @@ import {
   validateMarketplacePrice,
 } from '@/lib/marketplace/parse-v2-payload';
 import { MARKETPLACE_ERROR_KEYS } from '@/lib/marketplace/i18n-keys';
-import { parseStockPatchInput, stockErrorMessage } from '@/lib/products/listing-inventory';
+import {
+  listingUsesPhysicalInventory,
+  parseStockPatchInput,
+  resolveCreateStock,
+  stockErrorMessage,
+} from '@/lib/products/listing-inventory';
 import { fulfillmentIsDigitalOnly } from '@/lib/marketplace/listing-taxonomy';
 import { validateParcel } from '@/lib/shipping/parcel';
 import { INTERNATIONAL_SHIPPING_COMMERCIALLY_ENABLED } from '@/lib/shipping/carrier-flags';
@@ -183,7 +188,6 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    const stockValue = stockParsed.kind === 'set' ? stockParsed.value : 0;
     
     const v2Preview = parseMarketplaceV2FromBody(body as Record<string, unknown>, Number(priceCents) || 0);
     let orderMethod = parseProductOrderMethod(
@@ -360,6 +364,30 @@ export async function POST(req: Request) {
       body as Record<string, unknown>,
       priceCentsNum,
     );
+    const createStock = resolveCreateStock(
+      stockParsed,
+      listingUsesPhysicalInventory({
+        priceModel: v2Resolved.priceModel,
+        marketplaceCategory: v2Resolved.marketplaceCategory,
+        productCategory: typeof category === 'string' ? category : null,
+        fulfillmentOptions: v2Resolved.fulfillmentOptions,
+        specializations: v2Resolved.specializations,
+        listingIntent: v2Resolved.listingIntent,
+      }),
+    );
+    if (!createStock.ok) {
+      return NextResponse.json(
+        {
+          error: stockErrorMessage(createStock.code),
+          errorKey:
+            createStock.code === 'STOCK_REQUIRED'
+              ? MARKETPLACE_ERROR_KEYS.stockRequired
+              : MARKETPLACE_ERROR_KEYS.invalidStock,
+        },
+        { status: 400 },
+      );
+    }
+    const stockValue = createStock.stock;
     const digitalOnly = fulfillmentIsDigitalOnly(v2Resolved.fulfillmentOptions);
     const placeNameStr =
       typeof placeNameRaw === 'string' ? placeNameRaw.trim() : v2Resolved.placeName;

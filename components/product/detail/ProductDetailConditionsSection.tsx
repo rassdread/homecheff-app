@@ -16,6 +16,7 @@ type Props = {
   pickupAddress?: string | null;
   placeLabel?: string | null;
   availableStock?: number | null;
+  stockUnset?: boolean;
   className?: string;
 };
 
@@ -38,6 +39,7 @@ export default function ProductDetailConditionsSection({
   pickupAddress,
   placeLabel,
   availableStock,
+  stockUnset = false,
   className,
 }: Props) {
   const { t } = useTranslation();
@@ -51,6 +53,7 @@ export default function ProductDetailConditionsSection({
         pickupAddress,
         placeLabel,
         availableStock,
+        stockUnset,
       }),
     [
       delivery,
@@ -59,6 +62,7 @@ export default function ProductDetailConditionsSection({
       pickupAddress,
       placeLabel,
       availableStock,
+      stockUnset,
     ],
   );
 

@@ -77,6 +77,7 @@ type Props = {
   companyName: string | null;
   sellerBadgeCount: number;
   availableStock: number | null;
+  stockUnset?: boolean;
   dishInfo: ProductSaleDishInfo;
   linkedInspiration: ProductInspirationLink | null;
   /** Desktop: hide sections duplicated in sidebar. */
@@ -97,6 +98,7 @@ export default function ProductDetailMainSections({
   companyName,
   sellerBadgeCount,
   availableStock,
+  stockUnset = false,
   dishInfo,
   linkedInspiration,
   variant = 'main',
@@ -190,7 +192,8 @@ export default function ProductDetailMainSections({
           deliveryRadiusKm={product.deliveryRadiusKm}
           pickupAddress={product.pickupAddress}
           placeLabel={placeLabel}
-          availableStock={availableStock}
+          availableStock={stockUnset ? null : availableStock}
+          stockUnset={stockUnset}
         />
       ) : null}
 

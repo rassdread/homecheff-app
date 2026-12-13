@@ -48,6 +48,7 @@ import { fulfillmentOptionsToApiString, legacyDeliveryToFulfillment } from '@/li
 import { PackageSelector } from '@/components/shipping/PackageSelector';
 import { parseStockPatchInput } from '@/lib/products/parse-stock-input';
 import { stockErrorMessage } from '@/lib/products/listing-inventory';
+import { isPersistedProductImageUrl } from '@/lib/upload';
 import type { ParcelPresetId } from '@/lib/shipping/package-presets';
 import {
   buildParcelApiPayload,
@@ -575,13 +576,14 @@ export default function MarketplaceOfferForm({
   });
 
   const hydratedProductIdRef = React.useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!editMode || !existingProduct?.id) return;
-    const productKey = String(existingProduct.id);
-    // Hydrate once per listing id — parent object identity must not reset form state.
-    if (hydratedProductIdRef.current === productKey) return;
+  const [hydratedProductId, setHydratedProductId] = React.useState<string | null>(null);
+  const productKey = editMode && existingProduct?.id ? String(existingProduct.id) : null;
+  // hydrate once per product id, during render, before the form can be used.
+  // A post-paint effect would leave the create-defaults editable and then
+  // overwrite whatever the seller typed in that window.
+  if (productKey && existingProduct && hydratedProductId !== productKey) {
     hydratedProductIdRef.current = productKey;
+    setHydratedProductId(productKey);
 
     const categoryForSpecs =
       (existingProduct.marketplaceCategory as MarketplaceCategory | undefined) ??
@@ -639,10 +641,18 @@ export default function MarketplaceOfferForm({
     if (existingProduct.priceModel) {
       setPriceModel(existingProduct.priceModel as PriceModel);
     }
-    if (existingProduct.stock != null) {
+    if (
+      typeof existingProduct.stock === 'number' &&
+      Number.isFinite(existingProduct.stock)
+    ) {
+      setStock(String(existingProduct.stock));
+    } else if (
+      existingProduct.stock != null &&
+      String(existingProduct.stock).trim() !== ''
+    ) {
       setStock(String(existingProduct.stock));
     } else {
-      setStock('0');
+      setStock('');
     }
     if (existingProduct.maxStock != null) {
       setMaxStock(String(existingProduct.maxStock));
@@ -724,9 +734,9 @@ export default function MarketplaceOfferForm({
       Boolean(existingProduct.madeToConsumerSpecifications),
     );
     setRapidlyPerishable(Boolean(existingProduct.rapidlyPerishable));
-    // Intentionally omit marketplaceCategory from deps — setting it inside would re-run.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once per product id
-  }, [editMode, existingProduct?.id]);
+  }
+  const listingEditReady =
+    !editMode || (productKey != null && hydratedProductId === productKey);
 
   const showFoodAllergens = useMemo(
     () =>
@@ -788,6 +798,7 @@ export default function MarketplaceOfferForm({
 
   const validateAndSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!listingEditReady) return;
     setMessage(null);
     setAccountRequirementsMissing(null);
 
@@ -810,7 +821,11 @@ export default function MarketplaceOfferForm({
       setMessage(t(MARKETPLACE_ERROR_KEYS.barterAcceptedRequired));
       return;
     }
-    if (images.length === 0 || images.some((i) => i.uploading)) {
+    if (images.some((i) => i.uploading)) {
+      setMessage(t('productForm.photosStillUploading'));
+      return;
+    }
+    if (!images.some((i) => isPersistedProductImageUrl(i.url))) {
       setMessage(t(MARKETPLACE_ERROR_KEYS.photosRequired));
       return;
     }
@@ -914,7 +929,7 @@ export default function MarketplaceOfferForm({
     }
 
     const imageUrls = images
-      .filter((i) => i.url?.trim() && !i.uploading)
+      .filter((i) => !i.uploading && isPersistedProductImageUrl(i.url))
       .map((i) => i.url.trim());
 
     const resolvedBarterOpenness = resolveBarterOpennessForSave({
@@ -926,9 +941,12 @@ export default function MarketplaceOfferForm({
     if (fieldConfig.showStock) {
       const parsed = parseStockPatchInput(stock);
       if (parsed.kind === 'reject' || (!editMode && parsed.kind === 'omit')) {
+        const missing = parsed.kind === 'omit';
         setMessage(
-          t('marketplace.errors.invalidStock') ||
-            stockErrorMessage(parsed.kind === 'reject' ? parsed.code : 'STOCK_INVALID'),
+          missing
+            ? t(MARKETPLACE_ERROR_KEYS.stockRequired)
+            : t(MARKETPLACE_ERROR_KEYS.invalidStock) ||
+                stockErrorMessage(parsed.kind === 'reject' ? parsed.code : 'STOCK_INVALID'),
         );
         return;
       }
@@ -1062,6 +1080,13 @@ export default function MarketplaceOfferForm({
         );
         return;
       }
+      if (typeof stockFields.stock === 'number') {
+        const savedStock = data?.product?.stock;
+        if (typeof savedStock !== 'number' || savedStock !== stockFields.stock) {
+          setMessage(t(MARKETPLACE_ERROR_KEYS.stockNotSaved));
+          return;
+        }
+      }
       if (data.hcpReward) showHcpRewardToast(data.hcpReward);
       if (data.publishBlocked && data.publishBlockReason === 'PAYMENTS_REQUIRED') {
         setMessage(t('marketplace.stripeRecommendation.message'));
@@ -1181,6 +1206,19 @@ export default function MarketplaceOfferForm({
     session?.user?.name,
     profileCity,
   ]);
+
+  if (!listingEditReady) {
+    return (
+      <div
+        data-testid="listing-edit-preparing"
+        aria-busy="true"
+        className="animate-pulse space-y-4"
+      >
+        <div className="h-10 rounded bg-neutral-200" />
+        <div className="h-24 rounded bg-neutral-200" />
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={(e) => void validateAndSubmit(e)} className="space-y-6">
@@ -1650,34 +1688,54 @@ export default function MarketplaceOfferForm({
       )}
 
       {fieldConfig.showStock ? (
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+        <div
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          data-testid="listing-stock-fields"
+        >
+          <div className="min-w-0">
+            <label
+              htmlFor="listing-stock-input"
+              className="block text-sm font-semibold text-gray-900 mb-1"
+            >
               {t(fieldConfig.stockLabelKey)}
             </label>
             <input
+              id="listing-stock-input"
               type="number"
               inputMode="numeric"
               min={0}
               step={1}
               data-testid="listing-stock-input"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-base"
               value={stock}
+              disabled={!listingEditReady}
               onChange={(e) => setStock(e.target.value)}
             />
+            <p className="mt-1 text-xs text-gray-600">
+              {t('marketplace.form.stockHint')}
+            </p>
           </div>
           {fieldConfig.showMaxStock ? (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+            <div className="min-w-0">
+              <label
+                htmlFor="listing-max-stock-input"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 {t('marketplace.form.maxStock')}
               </label>
               <input
+                id="listing-max-stock-input"
                 type="number"
+                inputMode="numeric"
                 min={0}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                step={1}
+                className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-base"
                 value={maxStock}
                 onChange={(e) => setMaxStock(e.target.value)}
               />
+              <p className="mt-1 text-xs text-gray-600">
+                {t('marketplace.form.maxStockHint')}
+              </p>
             </div>
           ) : null}
         </div>
@@ -1723,7 +1781,7 @@ export default function MarketplaceOfferForm({
         ) : null}
         <button
           type="submit"
-          disabled={busy}
+          disabled={busy || !listingEditReady}
           data-testid="listing-stock-save"
           className="flex-1 min-h-[48px] rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
         >

@@ -19,8 +19,9 @@ import type { InspirationCategory } from '@/lib/inspiratie/instruction-content';
 import { validateProductLocationForPublish } from '@/lib/geo/product-location-requirements';
 import { useHcpRewardUi } from '@/components/gamification/HcpRewardProvider';
 import { tryShowAccountRequirementsFromApiBody, parseAccountRequirementsFromApiBody, humanAccountRequirementsMessage } from '@/lib/client/consume-account-requirements-response';
-import { sanitizeApiErrorForDisplay } from '@/lib/client/map-api-error-for-user';
-import { parseStockInput, parseStockInputOrZero } from '@/lib/products/parse-stock-input';
+import { resolveListingSaveErrorMessage, sanitizeApiErrorForDisplay } from '@/lib/client/map-api-error-for-user';
+import { isPersistedProductImageUrl } from '@/lib/upload';
+import { parseStockInput } from '@/lib/products/parse-stock-input';
 import { PackageSelector } from '@/components/shipping/PackageSelector';
 import type { ParcelPresetId } from '@/lib/shipping/package-presets';
 import {
@@ -384,7 +385,7 @@ export default function CompactDesignerForm({
       return;
     }
     const imageUrlsReady = images
-      .filter((i) => i.url?.trim() && !i.uploading)
+      .filter((i) => !i.uploading && isPersistedProductImageUrl(i.url))
       .map((i) => i.url.trim());
     if (imageUrlsReady.length === 0) {
       setMessage(t('productForm.photosNeedValidUrl'));
@@ -481,6 +482,11 @@ export default function CompactDesignerForm({
         })
       : {};
 
+    if (!editMode && parseStockInput(stock) == null) {
+      setMessage(t('marketplace.errors.stockRequired'));
+      return;
+    }
+
     setSubmitting(true);
     try {
       const imageUrls = imageUrlsReady;
@@ -543,7 +549,7 @@ export default function CompactDesignerForm({
             pickupLng: finalPickupLng,
             sellerCanDeliver: hasDeliveryOption('DELIVERY') ? sellerCanDeliver : false,
             deliveryRadiusKm: hasDeliveryOption('DELIVERY') && sellerCanDeliver && deliveryRadiusKm ? parseFloat(deliveryRadiusKm) : null,
-            stock: parseStockInputOrZero(stock),
+            stock: parseStockInput(stock),
             maxStock: parseStockInput(maxStock) ?? null,
             tags: tags.filter(tag => tag.trim().length > 0),
             materials: designImport.materials,
@@ -597,11 +603,16 @@ export default function CompactDesignerForm({
           );
           return;
         }
+        const translated = resolveListingSaveErrorMessage({
+          error: data.error,
+          errorKey: data.errorKey,
+          detailsKey: data.detailsKey,
+          translate: t,
+          fallbackKey: 'productForm.errorOccurred',
+        });
         setMessage(
-          sanitizeApiErrorForDisplay(
-            data.error,
-            t('productForm.errorOccurred'),
-          ),
+          translated ||
+            sanitizeApiErrorForDisplay(data.error, t('productForm.errorOccurred')),
         );
       }
     } catch (error) {

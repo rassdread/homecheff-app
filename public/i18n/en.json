@@ -4626,6 +4626,7 @@
     "madeByHeading": "Made by"
   },
   "productDetail": {
+    "stockUnset": "Stock has not been set yet",
     "pickupOnly": "Pickup only",
     "deliveryAvailable": "Delivery available",
     "deliveryUpToKm": "Delivery up to {km} km",
@@ -10174,7 +10175,9 @@
       "profileAddressLoading": "Loading profile address… Set your address in your profile if this is empty.",
       "locationOptionalDigital": "Location is optional for digital delivery.",
       "stock": "Stock",
+      "stockHint": "How many buyers can order right now. 0 = sold out.",
       "maxStock": "Max. stock",
+      "maxStockHint": "Optional ceiling. Leave empty if you do not want a maximum.",
       "seatsAvailable": "Number of seats",
       "publishLive": "Visible on the marketplace immediately",
       "cancel": "Cancel",
@@ -10197,7 +10200,9 @@
       "priceMissingOrInvalid": "Price is missing or invalid.",
       "specializationsRequired": "Select at least one specialization.",
       "barterAcceptedRequired": "Choose at least one accepted value for barter-only listings.",
-      "invalidStock": "Stock must be a whole number of 0 or more. 0 = sold out."
+      "invalidStock": "Stock must be a whole number of 0 or more. 0 = sold out.",
+      "stockRequired": "Enter the stock. 0 means sold out.",
+      "stockNotSaved": "The stock was not saved. Check the value and try again."
     },
     "barterOpenness": {
       "hint": "Choose whether you sell for money only, accept money and barter, or barter only. Bartering is never required or guaranteed. You arrange it together."
@@ -10861,7 +10866,8 @@
       "paymentPathRequired": "Choose a payment method first.",
       "fulfillmentNotOffered": "This fulfillment option is not offered.",
       "stockUnavailableOnAccept": "Stock no longer available on accept.",
-      "stockNegotiable": "Availability is confirmed when you agree. You can still send a proposal."
+      "stockNegotiable": "Availability is confirmed when you agree. You can still send a proposal.",
+      "stockNotSet": "Stock has not been set yet. You cannot agree a quantity right now."
     },
     "nextAction": {
       "none": "Deal confirmed.",

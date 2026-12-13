@@ -68,9 +68,19 @@ function normalizeCategory(value?: string | null): string {
   return raw;
 }
 
-/** Product.stock = remaining units after paid decrement. 0 is sold out, not empty. */
+/** A stored whole number, including 0. Null and non-numbers are not a stock choice. */
+export function isSpecifiedStock(
+  stock: number | null | undefined,
+): stock is number {
+  return typeof stock === 'number' && Number.isFinite(stock);
+}
+
+/**
+ * Product.stock = remaining units after paid decrement.
+ * 0 is sold out. A missing number is not 0 — callers must use buyerStockView.
+ */
 export function remainingStock(stock: number | null | undefined): number {
-  if (typeof stock !== 'number' || !Number.isFinite(stock)) return 0;
+  if (!isSpecifiedStock(stock)) return 0;
   return Math.max(0, Math.floor(stock));
 }
 
@@ -122,7 +132,11 @@ export function parseStockPatchInput(value: unknown): StockPatchResult {
 
 /**
  * Physical / seat inventory applies to CREATE, GROW, DESIGN and workshops.
- * Services, on-request, digital-only and request-listings do not use Product.stock.
+ * A price model does not remove that limit: on-request, hourly, daily and
+ * voluntary still count units when the listing hands over a physical product.
+ * Services, digital-only delivery and request-listings do not use Product.stock.
+ * Without a category, on-request, hourly, daily and voluntary stay negotiable.
+ * A fixed price with no category still uses stock.
  */
 export function listingUsesPhysicalInventory(input: ListingInventoryInput): boolean {
   const intent = String(input.listingIntent ?? '').trim().toUpperCase();
@@ -131,7 +145,6 @@ export function listingUsesPhysicalInventory(input: ListingInventoryInput): bool
   if (isDigitalOnlyFulfillment(input.fulfillmentOptions)) return false;
 
   const model = String(input.priceModel ?? '').trim().toUpperCase();
-  if (NON_INVENTORY_PRICE_MODELS.has(model)) return false;
 
   const category =
     normalizeCategory(input.marketplaceCategory) ||
@@ -154,7 +167,50 @@ export function listingUsesPhysicalInventory(input: ListingInventoryInput): bool
   );
 }
 
-export function stockErrorMessage(code: 'STOCK_NEGATIVE' | 'STOCK_INVALID'): string {
+export type BuyerStockView =
+  | { kind: 'not_applicable' }
+  | { kind: 'unset' }
+  | { kind: 'quantity'; available: number };
+
+/**
+ * How buyers should read stock.
+ * not_applicable — services, requests, digital-only, unknown non-unit prices: stock is not a limit.
+ * unset — inventory applies but no number was stored: not sold out and not for sale.
+ * quantity — explicit units. 0 means sold out.
+ */
+export function buyerStockView(
+  input: ListingInventoryInput & {
+    stock?: number | null;
+    reservedQuantity?: number | null;
+  },
+): BuyerStockView {
+  if (!listingUsesPhysicalInventory(input)) return { kind: 'not_applicable' };
+  if (!isSpecifiedStock(input.stock)) return { kind: 'unset' };
+  return {
+    kind: 'quantity',
+    available: availableToBuy(input.stock, input.reservedQuantity),
+  };
+}
+
+export function resolveCreateStock(
+  parsed: StockPatchResult,
+  usesInventory: boolean,
+):
+  | { ok: true; stock: number }
+  | { ok: false; code: 'STOCK_REQUIRED' | 'STOCK_NEGATIVE' | 'STOCK_INVALID' } {
+  if (parsed.kind === 'reject') return { ok: false, code: parsed.code };
+  if (parsed.kind === 'set') return { ok: true, stock: parsed.value };
+  if (usesInventory) return { ok: false, code: 'STOCK_REQUIRED' };
+  // No stock field on this listing. 0 is only a placeholder, not a sold-out choice.
+  return { ok: true, stock: 0 };
+}
+
+export function stockErrorMessage(
+  code: 'STOCK_NEGATIVE' | 'STOCK_INVALID' | 'STOCK_REQUIRED',
+): string {
   if (code === 'STOCK_NEGATIVE') return 'Voorraad mag niet negatief zijn.';
+  if (code === 'STOCK_REQUIRED') {
+    return 'Vul de voorraad in. 0 betekent uitverkocht.';
+  }
   return 'Voorraad moet een heel getal van 0 of hoger zijn.';
 }

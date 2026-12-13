@@ -54,6 +54,7 @@ type Props = {
   sellerName: string;
   quantity: number;
   availableStock: number | null;
+  stockUnset?: boolean;
   isOwner: boolean;
   checkoutAvailable: boolean;
   paymentStatus?: PublicPaymentStatus | null;
@@ -69,6 +70,7 @@ export default function ProductSalePrimaryActions({
   sellerName,
   quantity,
   availableStock,
+  stockUnset = false,
   isOwner,
   checkoutAvailable,
   paymentStatus,
@@ -86,7 +88,7 @@ export default function ProductSalePrimaryActions({
     toMarketplaceCtaContext(product, {
       stripeConnectReady: checkoutAvailable,
       hasContactChannels,
-      inStock: !isOutOfStock,
+      inStock: !stockUnset && !isOutOfStock,
       isOwner,
     }),
   );
@@ -161,6 +163,20 @@ export default function ProductSalePrimaryActions({
             )}
           </p>
         ) : null}
+      </div>
+    );
+  }
+
+  if (stockUnset && cta.showCheckout) {
+    return (
+      <div
+        id="commerce-cta"
+        className={cn(
+          'rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-center text-sm font-semibold text-gray-700',
+          className,
+        )}
+      >
+        {t('productDetail.stockUnset')}
       </div>
     );
   }
